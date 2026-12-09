@@ -5,7 +5,7 @@
 -- Vanilla 1.12 kompatibel (Lua 5.0 -> KEIN "#" Operator, KEIN string.gmatch!)
 
 BananaLoot = {}
-BananaLoot.VERSION = "3.75"
+BananaLoot.VERSION = "3.76"
 BananaLoot.DB_VERSION = 1 -- bei künftigen Strukturänderungen an BananaLoot_DB erhöhen und Migration in MigrateDB() ergänzen
 
 -- ============================================================
@@ -5295,7 +5295,14 @@ function BananaLoot:EndRaid(raise)
         for rrName, rrCount in pairs(session.rr) do rrSnapshot[rrName] = rrCount end
     end
     if not BananaLoot_DB.raidHistory then BananaLoot_DB.raidHistory = {} end
+    -- Name des Raids (fuer die Auswertung im Gildenmanager BananaGuild); aeltere Eintraege haben ihn nicht
+    local histName = session.raidName
+    if (not histName or histName == "") and session.raidKey and self.GetSetupRaidName then
+        histName = self:GetSetupRaidName(session.raidKey)
+    end
     table.insert(BananaLoot_DB.raidHistory, {
+        raidKey = session.raidKey,
+        raidName = histName,
         rr = rrSnapshot,
         startTime = session.startTime,
         endTime = time(),

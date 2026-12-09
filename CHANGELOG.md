@@ -1,5 +1,9 @@
 # BananaLoot Changelog
 
+## v3.76 (vs. v3.75)
+
+- **Raid history now also stores the name of the raid** (`raidName` / `raidKey` of the raid that was started). Nothing changes in the game and nothing is shown; the guild manager BananaGuild (2.8.0, new tab "Raids & attendees") reads it to show where a raid took place. Raids recorded with an older version have no name and show as "unknown".
+
 ## v3.75 (vs. v3.74)
 
 - **Fix (important):** **Every prepared raid now has its own data.** Before, SR (also from raidres.top imports), SR+, Hard Reserve, Bank Reserve and Raid Roll lists were shared by all raids, so creating a new raid (e.g. Zul'Gurub) and importing raidres data overwrote the lists of the raid before (e.g. Kara10). Now: a **new raid starts completely empty** (no players, no SR/SR+, only the HR/BR/Raid-Roll selection from its setup), you can import and set everything independently, and when you **switch back** to an older raid it comes back with exactly the state you left it in (SR, SR+, HR, BR, Raid Roll, SR+ restore list). Only the selected/running raid is "live"; the others are stored in the raid itself.
