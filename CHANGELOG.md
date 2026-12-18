@@ -1,5 +1,9 @@
 # BananaLoot Changelog
 
+## v3.77 (vs. v3.76)
+
+- **New: warning when loot is awarded but no raid is running.** Without **Start raid** / **End raid** there is no entry in the raid history: no attendees, no SR+ at the end, and the raid does not show up in the raid count of BananaGuild. Now, when you award an item while standing in a raid group and no raid is started, a popup appears ("No raid is running in BananaLoot! ... Start it now?" with **Start raid** / **Later**) plus a line in the chat. It asks at most every 30 minutes. **Start raid** starts the raid that is selected in the main window (or opens the raid list if none is selected). Setting `noRaidWarn = false` in the settings switches it off.
+
 ## v3.76 (vs. v3.75)
 
 - **Raid history now also stores the name of the raid** (`raidName` / `raidKey` of the raid that was started). Nothing changes in the game and nothing is shown; the guild manager BananaGuild (2.8.0, new tab "Raids & attendees") reads it to show where a raid took place. Raids recorded with an older version have no name and show as "unknown".
