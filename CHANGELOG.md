@@ -1,5 +1,9 @@
 # BananaLoot Changelog
 
+## v3.77 (vs. v3.76)
+
+- **Fewer useless item requests ("Item cache: 25% ...").** The preload now remembers permanently (90 days instead of 3) which items it already asked the server for, so items the server never answers are no longer requested again every few days. An item is only marked as asked when the request is actually sent (logging out in the middle of a run no longer skips the rest), and items the client already knows are never requested. Tooltips (hover) no longer ask the server again and again for items that stayed unanswered; they use the built-in item database instead. Use `/bl prefetch` to force a new request.
+
 ## v3.76 (vs. v3.75)
 
 - **Raid history now also stores the name of the raid** (`raidName` / `raidKey` of the raid that was started). Nothing changes in the game and nothing is shown; the guild manager BananaGuild (2.8.0, new tab "Raids & attendees") reads it to show where a raid took place. Raids recorded with an older version have no name and show as "unknown".

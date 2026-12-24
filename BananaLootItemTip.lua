@@ -117,7 +117,10 @@ end
 -- Echter Tooltip, sonst der lokale. owner = Frame, an dem der Tooltip haengt.
 function BananaLoot:ShowItemTooltip(owner, itemID, anchor)
     GameTooltip:SetOwner(owner, anchor or "ANCHOR_RIGHT")
-    local ok = pcall(function() GameTooltip:SetHyperlink("item:" .. itemID .. ":0:0:0:0:0:0:0") end)
+    local ok = false
+    if not self.ShouldQueryItem or self:ShouldQueryItem(itemID) then
+        ok = pcall(function() GameTooltip:SetHyperlink("item:" .. itemID .. ":0:0:0:0:0:0:0") end)
+    end
     local lines = 0
     if ok and GameTooltip:NumLines() then lines = GameTooltip:NumLines() end
     if lines == 0 then

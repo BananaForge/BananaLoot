@@ -694,7 +694,7 @@ unsichtbarem Tooltip). Der Client legt sie dadurch im lokalen Cache ab.
  - Beginn und Ende erscheinen als Chat-Meldung.
  - Rein lokal: keine Addon-Nachrichten, das Roll-Sync-Protokoll ist
    nicht betroffen.
- - Angefragte Items werden 3 Tage lang gemerkt: nicht bei jedem Login oder
+ - Angefragte Items werden 90 Tage lang gemerkt: nicht bei jedem Login oder
    Zonenwechsel wird alles erneut abgefragt. Am Ende meldet der Chat, wie
    viele Items der Client jetzt kennt und wie viele der Server nicht
    beantwortet hat (unkritisch: Name, Farbe und Icon kommen dann aus der

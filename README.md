@@ -424,7 +424,7 @@ BananaLoot never talks to the internet on its own.
   that your client doesn't know yet. This way the Blizzard roll window shows
   icon and tooltip instead of a question mark
 - Purely local, no addon messages; the Roll-Sync protocol is not affected
-- Requests are remembered for 3 days, so nothing is asked again on every login or
+- Requests are remembered for 90 days, so nothing is asked again on every login or
   zone change. At the end the chat reports how many items the client has now and
   how many the server did not answer (harmless: the display uses the bundled
   item database)

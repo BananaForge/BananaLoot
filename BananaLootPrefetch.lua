@@ -67,7 +67,8 @@ local ZONE_ALIASES = {
     ["The Black Morass"] = "Caverns of Time: Black Morass",
 }
 
-local SEEN_SECONDS = 3 * 86400   -- so lange gilt ein Item als "bereits angefragt"
+local SEEN_SECONDS = 90 * 86400  -- so lange gilt ein Item als "bereits angefragt" (der Client behaelt beantwortete Items selbst;
+                                 -- unbeantwortete Items sind dem Server meist unbekannt und werden nicht alle paar Tage erneut gefragt)
 local GRACE = 6                    -- Sekunden nach der letzten Anfrage bis zur Auswertung
 local AUTO_DELAY = 30              -- Sekunden nach dem Login bis "alles vorladen" startet
 
@@ -171,10 +172,15 @@ worker:SetScript("OnUpdate", function()
     end
     queue[qHead] = nil
     qHead = qHead + 1
-    pcall(function()
-        tip:SetOwner(WorldFrame, "ANCHOR_NONE")
-        tip:SetHyperlink("item:" .. id .. ":0:0:0:0:0:0:0")
-    end)
+    -- erst jetzt (bei der echten Anfrage) als "angefragt" merken: wer mitten im Lauf ausloggt, soll die Rest-Items
+    -- beim naechsten Mal noch bekommen, und bereits bekannte Items brauchen keine Anfrage
+    if not IsKnown(id) then
+        Seen()[id] = time()
+        pcall(function()
+            tip:SetOwner(WorldFrame, "ANCHOR_NONE")
+            tip:SetHyperlink("item:" .. id .. ":0:0:0:0:0:0:0")
+        end)
+    end
     done = done + 1
     if mode == "all" and total > 0 then
         local pct = math.floor(done * 100 / total)
@@ -201,7 +207,6 @@ local function Enqueue(ids, force)
         if not queued[id] and not IsKnown(id) then
             local t = seen[id]
             if force or not t or (now - t) > SEEN_SECONDS then
-                seen[id] = now
                 k = k + 1; fresh[k] = id
                 ran[table.getn(ran) + 1] = id
                 added = added + 1
@@ -210,6 +215,18 @@ local function Enqueue(ids, force)
     end
     queue, qHead, qTail = fresh, 1, k
     return added
+end
+
+-- Soll ein Item (Tooltip/Hover) beim Server angefragt werden? Bekannte Items: ja (der Client liefert sie lokal).
+-- Unbekannte: nur, wenn sie noch nie oder seit langem nicht angefragt wurden -- sonst baut der Tooltip aus der
+-- mitgelieferten Datenbank (kein Server-Aufruf bei jedem Hover).
+function BananaLoot:ShouldQueryItem(id)
+    if not id or IsKnown(id) then return true end
+    local seen = Seen()
+    local t = seen[id]
+    if t and (time() - t) <= SEEN_SECONDS then return false end
+    seen[id] = time()
+    return true
 end
 
 function BananaLoot:PrefetchZoneItems(zone, verbose, force)
