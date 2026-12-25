@@ -440,6 +440,11 @@ BananaLoot never talks to the internet on its own.
 
 ### Test mode
 
+- **"Sync Check"** (first entry of the test raid list) tests the interplay of two clients: you need a real
+  group/raid with a second client running BananaLoot Raider 1.21+ (roll sync on). It plays Molten Core boss by
+  boss; the sync messages are really sent, and after each boss the Raider confirms how many it received
+  (OK/error per boss, summary at the end). Chat announcements stay local. Run it once in each direction.
+
 - With BananaLoot Raider installed, every test roll also shows the Raider's roll
   popup (roll along with MS/OS/TM) and the awards fill the Raider's loot history;
   test run only, nothing is sent over the network

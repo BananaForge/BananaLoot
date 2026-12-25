@@ -299,6 +299,14 @@ Im Optionsfenster, Reiter "Verwaltung", startet "Testlauf starten" eine
 Simulation, mit der sich alle Einstellungen gefahrlos an einem echten
 Roll-Ablauf ausprobieren lassen -- ohne Raid und ohne echte Items.
 
+ - SYNC CHECK (erster Eintrag der Auswahl): testet das Zusammenspiel zweier
+   Clients. Du brauchst eine ECHTE Gruppe/einen Raid mit einem zweiten Client,
+   auf dem BananaLoot Raider (ab 1.21, Roll-Sync an) laeuft. Gespielt wird
+   Molten Core Boss fuer Boss (bis 6 Items je Boss, mit SR, Hard Reserve,
+   Bankreserve, Raid-Roll). Die Sync-Nachrichten gehen hier ECHT ins Netz;
+   nach jedem Boss meldet der Raider, wie viele er empfangen hat (OK/Fehler je
+   Boss, Gesamtergebnis am Ende). Chat-Ansagen bleiben lokal. Mit "Boss
+   ueberspringen" geht es weiter. Einmal in jede Richtung durchspielen.
  - Zuerst waehlst du einen von ZWOELF Test-Raids (einer je Raid mit Beutedaten):
    Molten Core, Onyxia, Blackwing Lair, Zul'Gurub, AQ20, AQ40 (mit 2 SR pro
    Spieler), Naxxramas, Timbermaw Hold, Lower Karazhan, Tower of Karazhan,

@@ -25,6 +25,9 @@
 --     SendAddonMessage fuer das BananaLoot-Praefix blockiert. Es verlaesst
 --     also NICHTS den eigenen Client. Beides wird beim Testende zurueck-
 --     gesetzt.
+--   - AUSNAHME "Sync Check" (Test-Raid ganz oben): dort gehen die Sync-Nachrichten (RS/RU/RT/RW/RC/AW,
+--     Uebersichten) bewusst ECHT an Raid/Gruppe, damit ein BananaLoot Raider auf einem anderen Client
+--     sie empfaengt; Chat-Ansagen bleiben auch dort lokal. Pro Boss wird mitgezaehlt (ZB/ZK-Quittung).
 --   - Die echte Loot-API (GiveMasterLoot) wird nie angefasst.
 --   - Alle echten Daten (SR-Liste, SR+ Werte, Hard/Bankreserve, Loot-Log,
 --     vergebene Items, Wiederherstellungsliste, vorbereitete Raids, Raid-
@@ -83,6 +86,10 @@ for k = 1, table.getn(TEST_RAID_KEYS) do
     if key == "AQ40" then nm = nm .. " (2 SR pro Spieler)" end
     table.insert(TEST_RAIDS, { key = key, name = "Test: " .. nm, label = label, seed = 101 * k, maxSR = (key == "AQ40") and 2 or 1 })
 end
+
+-- SYNC CHECK: Molten Core Boss fuer Boss, mit ECHTEM Netzwerk-Sync zu einem BananaLoot Raider auf einem
+-- anderen Client (siehe Abschnitt 3b). Steht ganz oben in der Auswahl.
+table.insert(TEST_RAIDS, 1, { key = "MC", name = "Sync Check (MC)", label = "Sync Check -- Molten Core Boss fuer Boss, echter Sync", seed = 777, maxSR = 1, sync = true })
 
 -- Eigener Zufallsgenerator (Park-Miller), damit der globale math.random unberuehrt bleibt.
 local function MakeRng(seed)
@@ -171,12 +178,64 @@ local function BuildScenario(def)
     return sc
 end
 
+-- Sync-Check-Szenario: je MC-Boss bis zu 6 Items (Qualitaet >= gruen, keine Doppelten ueber alle Bosse).
+-- Rollen: Boss 1+2 SR (1 bzw. 3 Reservierer), Boss 3 Hard Reserve, Boss 4 Bankreserve, Boss 5 Raid-Roll;
+-- die uebrigen Items ohne Reservierung (normal / Off-Spec / Gleichstand / niemand).
+local function BuildSyncScenario(def)
+    local raid = BananaLoot_RaidLoot and BananaLoot_RaidLoot[def.key]
+    if not raid then return nil end
+    local sc = { name = def.name, raidKey = def.key, maxSR = 1, sync = true,
+        hr = {}, rr = {}, br = {}, sr = {}, items = {}, bosses = {} }
+    local used = {}
+    local filler = { "normal", "normal", "offspec", "tie", "normal", "nobody" }
+    local player = 0
+    for b = 1, table.getn(raid) do
+        local ids, picked = raid[b][2], {}
+        for k = 1, table.getn(ids) do
+            local id = ids[k]
+            if table.getn(picked) < 6 and not used[id] then
+                local _, q = BananaLoot:SetupItemInfo(id)
+                if q >= 2 then used[id] = true; table.insert(picked, id) end
+            end
+        end
+        local boss = { name = raid[b][1], items = {} }
+        for k = 1, table.getn(picked) do
+            local id = picked[k]
+            local plan
+            if k == 1 and (b == 1 or b == 2) then
+                local n = (b == 1) and 1 or 3
+                local reservers = {}
+                for _ = 1, n do
+                    player = player + 1
+                    if TEST_ROSTER[player] then
+                        table.insert(reservers, player)
+                        sc.sr[TEST_ROSTER[player][1]] = { id }
+                    end
+                end
+                plan = { id = id, behavior = "sr", reservers = reservers }
+            elseif k == 1 and b == 3 then sc.hr[id] = true; plan = { id = id, behavior = "hr" }
+            elseif k == 1 and b == 4 then sc.br[id] = true; plan = { id = id, behavior = "br" }
+            elseif k == 1 and b == 5 then sc.rr[id] = true; plan = { id = id, behavior = "rr" }
+            else plan = { id = id, behavior = filler[k] or "normal" } end
+            table.insert(boss.items, plan)
+            table.insert(sc.items, plan)
+        end
+        if table.getn(boss.items) > 0 then table.insert(sc.bosses, boss) end
+    end
+    if table.getn(sc.bosses) == 0 then return nil end
+    return sc
+end
+
 TEST.scenarios = nil
 local function GetScenarios()
     if not TEST.scenarios then
         TEST.scenarios = {}
         for k = 1, table.getn(TEST_RAIDS) do
-            TEST.scenarios[k] = BuildScenario(TEST_RAIDS[k])
+            if TEST_RAIDS[k].sync then
+                TEST.scenarios[k] = BuildSyncScenario(TEST_RAIDS[k])
+            else
+                TEST.scenarios[k] = BuildScenario(TEST_RAIDS[k])
+            end
         end
     end
     return TEST.scenarios
@@ -313,7 +372,33 @@ end
 -- installiert), als haette sie ein anderer Loot-Master geschickt. So erscheint dort das
 -- Roll-Pop-up (zum Mitwuerfeln) und die Loot-Historie fuellt sich -- nur im Testlauf.
 local TEST_MASTER_NAME = "Lootmaster (Test)"
+-- SYNC CHECK (3b): Im Sync Check wird jede Nachricht ZUSAETZLICH ECHT an Raid/Gruppe gesendet (an das
+-- BananaLoot Raider des anderen Clients) und mitgezaehlt. Lokal an das eigene Raider geht dann nichts.
+local SYNC_COUNT = { RS = true, RU = true, RT = true, RW = true, RC = true, AW = true }
+
+local function SyncChannel()
+    if GetNumRaidMembers() > 0 then return "RAID" end
+    if GetNumPartyMembers() > 0 then return "PARTY" end
+    return nil
+end
+
+local function SyncRealSend(text)
+    local ch = SyncChannel()
+    if not ch or not origSendAddonMessage then return false end
+    pcall(function() origSendAddonMessage("BananaLoot", text, ch) end)
+    return true
+end
+
 function BananaLoot:TestRouteSync(text)
+    if TEST.sync then
+        local t = string.sub(text or "", 1, 2)
+        if SYNC_COUNT[t] and string.sub(text, 3, 3) == "~" then
+            TEST.syncSent = (TEST.syncSent or 0) + 1
+            TEST.syncKinds[t] = (TEST.syncKinds[t] or 0) + 1
+        end
+        SyncRealSend(text)
+        return
+    end
     if BananaLootRaider and BananaLootRaider.HandleRollSyncMessage then
         pcall(function() BananaLootRaider:HandleRollSyncMessage(text, TEST_MASTER_NAME) end)
     end
@@ -385,7 +470,8 @@ local function SeedStacks(sc, entry, live)
     end
 end
 
-local function SeedTestData(sc)
+local function SeedTestData(sc, planItems)
+    planItems = planItems or sc.items
     local names = {}
     for i = 1, table.getn(TEST_ROSTER) do
         names[i] = TEST_ROSTER[i][1]
@@ -398,10 +484,10 @@ local function SeedTestData(sc)
     BananaLoot.lootCounts = {}
     BananaLoot.lootQueue = {}
     BananaLoot.lastLootSignature = nil
-    TEST.plan = sc.items
+    TEST.plan = planItems
 
-    for i = 1, table.getn(sc.items) do
-        local plan = sc.items[i]
+    for i = 1, table.getn(planItems) do
+        local plan = planItems[i]
         local link = BananaLoot:SetupItemLink(plan.id)
         for c = 1, (plan.qty or 1) do
             table.insert(BananaLoot.testLootItems, { itemID = plan.id, link = link })
@@ -422,6 +508,7 @@ local function EndTest(silent)
     local wasRunning = (TEST.phase == "running")
     TEST.phase = "idle"
     TEST.scheduled = {}
+    TEST.sync = false
 
     if wasRunning then
         BananaLoot.testMode = false
@@ -582,6 +669,10 @@ hooks.OnAward = function(itemID, name)
     if BananaLoot_UI and BananaLoot_UI.RefreshTest then BananaLoot_UI:RefreshTest() end
     if table.getn(BananaLoot.testLootItems) == 0 and not TEST.allDoneScheduled then
         TEST.allDoneScheduled = true
+        if TEST.sync then
+            if TEST.SyncBossDone then TEST.SyncBossDone() end
+            return
+        end
         TPrint(string.format(BananaLoot:L("TEST_ALL_DONE"), 8))
         TSchedule(8, function() EndTest() end)
     end
@@ -593,6 +684,102 @@ end
 -- Loot-Erkannt-Sound, Chat-Zusammenfassung, Loot-Vorschau und automatisch
 -- geoeffnetem Loot-Fenster wie bei einer echten Kiste.
 -- ============================================================
+-- ============================================================
+-- 5b) SYNC CHECK: Ablauf Boss fuer Boss + Auswertung
+-- ============================================================
+local function SL(de, en)
+    if BananaLoot:GetLanguage() == "en" then return en end
+    return de
+end
+
+function TEST.SyncAnnounceBoss(b)
+    local sc = TEST.syncSc
+    local boss = sc.bosses[b]
+    TEST.syncSent, TEST.syncKinds = 0, {}
+    TEST.allDoneScheduled = false
+    TPrint("|cff33ccff[SYNC CHECK]|r " .. string.format(SL("Boss %d/%d: %s (%d Items). Verrolle und vergib alles; danach geht es automatisch weiter.",
+        "Boss %d/%d: %s (%d items). Roll and award everything; it continues automatically."),
+        b, table.getn(sc.bosses), boss.name, table.getn(boss.items)))
+end
+
+local function SyncPrintSummary()
+    local ok, bad = 0, 0
+    TPrint("|cff33ccff[SYNC CHECK]|r " .. SL("ERGEBNIS", "RESULT"))
+    for b = 1, table.getn(TEST.syncSc.bosses) do
+        local r = TEST.syncRes[b]
+        if r then
+            local line
+            if r.got == nil then
+                line = "|cffff4040" .. SL("KEINE ANTWORT", "NO REPLY") .. "|r"
+                bad = bad + 1
+            elseif r.got == r.sent and r.enabled then
+                line = "|cff40ff40OK|r"
+                ok = ok + 1
+            else
+                line = "|cffff4040" .. (r.enabled and "" or SL("Roll-Sync am Raider AUS ", "roll sync OFF on raider ")) .. "|r"
+                bad = bad + 1
+            end
+            TPrint(string.format("  %s: %s %d / %s %d  %s", r.name, SL("gesendet", "sent"), r.sent, SL("empfangen", "received"), r.got or 0, line))
+        end
+    end
+    TPrint("|cff33ccff[SYNC CHECK]|r " .. string.format(SL("%d Bosse OK, %d Fehler.", "%d bosses OK, %d failed."), ok, bad))
+    if bad > 0 then
+        TPrint(SL("Tipp: Auf dem Raider-Client muss BananaLoot Raider (ab 1.21) laufen und der Roll-Sync an sein; beide im selben Raid/derselben Gruppe.",
+            "Hint: the other client needs BananaLoot Raider (1.21+) with roll sync enabled, in the same group."))
+    end
+end
+
+-- Alle Items des Bosses vergeben: Abschluss melden (ZB), dann naechster Boss bzw. Auswertung.
+function TEST.SyncBossDone()
+    local b = TEST.syncIdx
+    local sc = TEST.syncSc
+    TSchedule(2, function()
+        if not TEST.sync or TEST.syncIdx ~= b then return end
+        local total = TEST.syncSent or 0
+        TEST.syncRes[b] = { name = sc.bosses[b].name, sent = total, got = nil, enabled = true }
+        if not SyncRealSend("ZB~" .. b .. "~" .. total .. "~" .. sc.bosses[b].name) then
+            TPrint(SL("|cffff4040[SYNC CHECK]|r Keine Gruppe -- nichts gesendet.", "|cffff4040[SYNC CHECK]|r No group -- nothing sent."))
+        end
+        TSchedule(5, function()
+            if not TEST.sync or TEST.syncIdx ~= b then return end
+            if b < table.getn(sc.bosses) then
+                TEST.syncIdx = b + 1
+                SeedTestData(sc, sc.bosses[b + 1].items)
+                TEST.SyncAnnounceBoss(b + 1)
+                BananaLoot:OnLootOpened()
+                if BananaLoot_UI and BananaLoot_UI.RefreshTest then BananaLoot_UI:RefreshTest() end
+            else
+                TSchedule(4, function()
+                    if not TEST.sync then return end
+                    SyncPrintSummary()
+                    TSchedule(3, function() EndTest() end)
+                end)
+            end
+        end)
+    end)
+end
+
+-- Quittung des Raiders: ZK~Boss~empfangen~Roll-Sync an(1/0)~Version
+function BananaLoot:SyncCheckOnAck(f, sender)
+    if not TEST.sync or not TEST.syncRes then return end
+    local b = tonumber(f[2])
+    local r = b and TEST.syncRes[b]
+    if not r then return end
+    r.got = tonumber(f[3]) or 0
+    r.enabled = (f[4] ~= "0")
+    TPrint(string.format("|cff33ccff[SYNC CHECK]|r %s <- %s (Raider %s): %s %d/%d %s", r.name, tostring(sender), tostring(f[5] or "?"),
+        SL("empfangen", "received"), r.got, r.sent, (r.got == r.sent and r.enabled) and "|cff40ff40OK|r" or "|cffff4040FEHLER|r"))
+end
+
+-- Boss ueberspringen (Rest des Loots verwerfen)
+local function SyncSkipBoss()
+    if not TEST.sync or TEST.allDoneScheduled then return end
+    if BananaLoot.activeRoll then TPrint(SL("Erst den laufenden Roll beenden.", "Finish the running roll first.")) return end
+    BananaLoot.testLootItems = {}
+    TEST.allDoneScheduled = true
+    TEST.SyncBossDone()
+end
+
 local function BeginRun()
     BananaLoot.EnsureDB()
     local db = BananaLoot_DB
@@ -665,7 +852,14 @@ local function BeginRun()
     for k = 1, table.getn(scenarios) do
         if scenarios[k] then SeedStacks(scenarios[k], entries[k], k == chosen) end
     end
-    SeedTestData(sc)
+    if sc.sync then
+        TEST.sync, TEST.syncSc, TEST.syncIdx, TEST.syncRes = true, sc, 1, {}
+        TEST.syncSent, TEST.syncKinds = 0, {}
+        SeedTestData(sc, sc.bosses[1].items)
+    else
+        TEST.sync = false
+        SeedTestData(sc)
+    end
     BananaLoot_UI:StartPreparedRaid(entries[chosen].id)
     if BananaLoot.SRSyncTestStart then BananaLoot:SRSyncTestStart() end   -- SR+-Uebersicht aller Test-Raids an Raider
     local srFrame = getglobal("BananaLootSRFrame")
@@ -678,6 +872,7 @@ local function BeginRun()
     end
     TPrint(BananaLoot:L("TEST_DROPPED"))
     TPrint(BananaLoot:L("TEST_HINT_HR"))
+    if TEST.sync then TEST.SyncAnnounceBoss(1) end
     BananaLoot.testSource = sc.name
     BananaLoot:OnLootOpened()
     if BananaLoot_UI and BananaLoot_UI.RefreshTest then BananaLoot_UI:RefreshTest() end
@@ -688,7 +883,7 @@ end
 -- ============================================================
 TEST.frame = CreateFrame("Frame", "BananaLootTestFrame", UIParent)
 TEST.frame:SetWidth(380)
-TEST.frame:SetHeight(180)
+TEST.frame:SetHeight(210)
 TEST.frame:SetPoint("TOP", UIParent, "TOP", 0, -120)
 TEST.frame:SetBackdrop({
     bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
@@ -736,6 +931,17 @@ TEST.endBtn:SetScript("OnClick", function()
     TEST.frame:Hide()
 end)
 
+TEST.nextBtn = CreateFrame("Button", "BananaLootTestNextBtn", TEST.frame, "UIPanelButtonTemplate")
+TEST.nextBtn:SetWidth(200)
+TEST.nextBtn:SetHeight(22)
+TEST.nextBtn:SetPoint("BOTTOM", TEST.frame, "BOTTOM", 0, 50)
+TEST.nextBtn:SetText("Boss ueberspringen")
+TEST.nextBtn:SetScript("OnClick", function()
+    BananaLoot:PlayClickSound()
+    SyncSkipBoss()
+end)
+TEST.nextBtn:Hide()
+
 function BananaLoot_UI:RefreshTest()
     if BananaLoot_UI.UpdateRaiderTestBtn then BananaLoot_UI:UpdateRaiderTestBtn() end
     if TEST.phase == "idle" then
@@ -747,6 +953,7 @@ function BananaLoot_UI:RefreshTest()
         TEST.endBtn:SetText(BananaLoot:L("UI_BTN_TEST_CANCEL"))
         return
     end
+    if TEST.sync then TEST.nextBtn:Show() else TEST.nextBtn:Hide() end
     TEST.lootBtn:Show()
     TEST.lootBtn:SetText(BananaLoot:L("UI_BTN_TEST_OPEN_LOOT"))
     TEST.endBtn:SetText(BananaLoot:L("UI_BTN_TEST_END"))
@@ -754,7 +961,12 @@ function BananaLoot_UI:RefreshTest()
     local total = TEST.totalSlots or left
     local done = total - left
     if done < 0 then done = 0 end
-    TEST.statusText:SetText(string.format(BananaLoot:L("TEST_STATUS"), done, total, left))
+    local st = string.format(BananaLoot:L("TEST_STATUS"), done, total, left)
+    if TEST.sync and TEST.syncSc and TEST.syncIdx then
+        local bs = TEST.syncSc.bosses[TEST.syncIdx]
+        st = "Sync Check: " .. (bs and bs.name or "?") .. " (" .. TEST.syncIdx .. "/" .. table.getn(TEST.syncSc.bosses) .. ")\n" .. st
+    end
+    TEST.statusText:SetText(st)
 end
 
 local ticker = CreateFrame("Frame")
@@ -859,6 +1071,11 @@ function BananaLoot_UI:StartTest(idx)
     if not idx then
         -- erst den Test-Raid waehlen
         BananaLoot_UI:ShowTestPick()
+        return
+    end
+    if TEST_RAIDS[idx] and TEST_RAIDS[idx].sync and GetNumRaidMembers() == 0 and GetNumPartyMembers() == 0 then
+        TPrint(BananaLoot:GetLanguage() == "en" and "|cffff4040Sync Check needs a real group/raid with a second client running BananaLoot Raider.|r"
+            or "|cffff4040Der Sync Check braucht eine echte Gruppe/einen Raid mit einem zweiten Client, auf dem BananaLoot Raider laeuft.|r")
         return
     end
     TEST.chosen = idx

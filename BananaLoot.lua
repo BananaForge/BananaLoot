@@ -5,7 +5,7 @@
 -- Vanilla 1.12 kompatibel (Lua 5.0 -> KEIN "#" Operator, KEIN string.gmatch!)
 
 BananaLoot = {}
-BananaLoot.VERSION = "3.77"
+BananaLoot.VERSION = "3.78"
 BananaLoot.DB_VERSION = 1 -- bei künftigen Strukturänderungen an BananaLoot_DB erhöhen und Migration in MigrateDB() ergänzen
 
 -- ============================================================
@@ -6519,6 +6519,12 @@ function BananaLoot:HandleRollSyncMessage(text, sender)
 
     local fields = Split(text, "~")
     local msgType = fields[1]
+
+    -- Sync Check (Testmodus): Quittung eines BananaLoot Raider auf den Boss-Abschluss (ZB)
+    if msgType == "ZK" then
+        if not isSelf and BananaLoot.SyncCheckOnAck then BananaLoot:SyncCheckOnAck(fields, sender) end
+        return
+    end
 
     -- AW (Vergabe) und TT (Handels-Weitergabe, siehe Abschnitt 4c) werden
     -- UNABHÄNGIG vom Roll-Sync-Popup-Schalter verarbeitet -- Roll-Sync und
