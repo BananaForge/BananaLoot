@@ -460,6 +460,45 @@ raidBtn:SetScript("OnClick", function()
     end
 end)
 
+-- ============================================================
+-- Warnung: Beute wird vergeben, aber es laeuft kein Raid.
+-- Ohne "Raid starten" / "Raid beenden" gibt es keinen Eintrag im Raid-Verlauf: keine Teilnehmer, kein SR+ am Ende und
+-- der Raid taucht in der Raid-Zaehlung von BananaGuild nicht auf. Gewarnt wird nur in einer Raidgruppe, hoechstens alle
+-- 30 Minuten (Popup "Raid starten" / "Spaeter" plus eine Chatzeile).
+-- ============================================================
+if StaticPopupDialogs then
+    StaticPopupDialogs["BANANALOOT_NO_RAID"] = {
+        text = "",
+        button1 = "",
+        button2 = "",
+        OnAccept = function()
+            if BananaLoot:IsRaidRunning() then return end
+            if BananaLoot_UI and BananaLoot_UI.StartSelectedRaid then BananaLoot_UI:StartSelectedRaid() end
+        end,
+        timeout = 0,
+        whileDead = true,
+        hideOnEscape = true,
+    }
+end
+
+function BananaLoot:WarnNoRaid()
+    if self:IsRaidRunning() then return end
+    BananaLoot.EnsureDB()
+    if BananaLoot_DB.settings.noRaidWarn == false then return end
+    if not GetNumRaidMembers or GetNumRaidMembers() == 0 then return end
+    local now = time()
+    if (self.noRaidNext or 0) > now then return end
+    self.noRaidNext = now + 1800
+    DEFAULT_CHAT_FRAME:AddMessage(self:L("NORAID_CHAT"))
+    if StaticPopupDialogs and StaticPopupDialogs["BANANALOOT_NO_RAID"] then
+        local d = StaticPopupDialogs["BANANALOOT_NO_RAID"]
+        d.text = self:L("NORAID_POPUP_TEXT")
+        d.button1 = self:L("NORAID_POPUP_START")
+        d.button2 = self:L("NORAID_POPUP_LATER")
+        StaticPopup_Show("BANANALOOT_NO_RAID")
+    end
+end
+
 -- Startet den Raid (raidKey = im Setup gewaehlter Raid oder nil). Rueckgabe: ok.
 function BananaLoot_UI:DoStartRaid(raidKey, raidName, preparedId)
     local ok, count = BananaLoot:StartRaid(raidKey, raidName, preparedId)

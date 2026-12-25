@@ -5,7 +5,7 @@
 -- Vanilla 1.12 kompatibel (Lua 5.0 -> KEIN "#" Operator, KEIN string.gmatch!)
 
 BananaLoot = {}
-BananaLoot.VERSION = "3.78"
+BananaLoot.VERSION = "3.79"
 BananaLoot.DB_VERSION = 1 -- bei künftigen Strukturänderungen an BananaLoot_DB erhöhen und Migration in MigrateDB() ergänzen
 
 -- ============================================================
@@ -511,6 +511,10 @@ local LOCALE = {
         RAID_ENDED_NO_RAISE = "|cff33ff99BananaLoot|r: Raid beendet. Dauer %s, %d Teilnehmer. SR+ wurde nicht erhöht.",
         RAID_TIMER_TEXT = "Raid läuft: %s  (%d Teilnehmer)",
         RAID_POPUP_END_TEXT = "Möchtest du den Raid wirklich beenden?",
+        NORAID_POPUP_TEXT = "|cffff5555Es läuft kein Raid in BananaLoot!|r\n\nOhne \"Raid starten\" werden Teilnehmer, SR+ und die Raid-Zählung (BananaGuild) nicht erfasst. Jetzt starten?",
+        NORAID_POPUP_START = "Raid starten",
+        NORAID_POPUP_LATER = "Später",
+        NORAID_CHAT = "|cff33ff99BananaLoot|r: |cffff5555Es läuft kein Raid!|r Teilnehmer, SR+ und die Raid-Zählung (BananaGuild) werden nicht erfasst. Starten: Raid-Menü > Raid starten.",
         RAID_POPUP_RAISE_TEXT = "SR+ für alle %s Raider anheben?\n\nJede nicht erwürfelte SR der Teilnehmer wird um 1 erhöht.",
         RAID_POPUP_RAISE_YES = "Ja, SR+ anheben",
         RAID_POPUP_RAISE_NO = "Nein, ohne Erhöhung",
@@ -1342,6 +1346,10 @@ local LOCALE = {
         RAID_ENDED_NO_RAISE = "|cff33ff99BananaLoot|r: raid ended. Duration %s, %d attendees. SR+ was not raised.",
         RAID_TIMER_TEXT = "Raid running: %s  (%d attendees)",
         RAID_POPUP_END_TEXT = "Do you really want to end the raid?",
+        NORAID_POPUP_TEXT = "|cffff5555No raid is running in BananaLoot!|r\n\nWithout \"Start raid\" the attendees, SR+ and the raid count (BananaGuild) are not recorded. Start it now?",
+        NORAID_POPUP_START = "Start raid",
+        NORAID_POPUP_LATER = "Later",
+        NORAID_CHAT = "|cff33ff99BananaLoot|r: |cffff5555No raid is running!|r Attendees, SR+ and the raid count (BananaGuild) are not recorded. Start it: raid menu > Start raid.",
         RAID_POPUP_RAISE_TEXT = "Raise SR+ for all %s raiders?\n\nEvery SR of an attendee that was not won is raised by 1.",
         RAID_POPUP_RAISE_YES = "Yes, raise SR+",
         RAID_POPUP_RAISE_NO = "No, without raising",
@@ -5968,6 +5976,8 @@ function BananaLoot:LogAward(link, winnerName, poolLabel)
         winner = winnerName,
         pool = poolLabel or "SR",
     })
+    -- loot is awarded but no raid was started: warn (popup + chat), see BananaLootRaid.lua
+    if self.WarnNoRaid then self:WarnNoRaid() end
 end
 
 function BananaLoot:ClearLog()

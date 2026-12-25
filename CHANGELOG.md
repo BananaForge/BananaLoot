@@ -1,12 +1,16 @@
 # BananaLoot Changelog
 
-## v3.78 (vs. v3.77)
+## v3.79 (vs. v3.78)
 
 - **New test raid "Sync Check" (top of the test list).** Plays Molten Core boss by boss (up to 6 items per boss, with SR, Hard Reserve, Bank Reserve and Raid Roll cases). Unlike the other test raids, the sync messages (roll start/winner/award, SR overviews) are really sent to your raid/party, so a BananaLoot Raider on a second client (needs Raider 1.21+, roll sync on) receives them. After each boss the check compares sent vs. received messages and prints OK/error per boss and a summary at the end. Chat announcements stay local. A "skip boss" button is in the test window. Works in both directions (Forever client as master, 1.12 client as Raider, and reverse).
 
-## v3.77 (vs. v3.76)
+## v3.78 (vs. v3.77)
 
 - **Fewer useless item requests ("Item cache: 25% ...").** The preload now remembers permanently (90 days instead of 3) which items it already asked the server for, so items the server never answers are no longer requested again every few days. An item is only marked as asked when the request is actually sent (logging out in the middle of a run no longer skips the rest), and items the client already knows are never requested. Tooltips (hover) no longer ask the server again and again for items that stayed unanswered; they use the built-in item database instead. Use `/bl prefetch` to force a new request.
+
+## v3.77 (vs. v3.76)
+
+- **New: warning when loot is awarded but no raid is running.** Without **Start raid** / **End raid** there is no entry in the raid history: no attendees, no SR+ at the end, and the raid does not show up in the raid count of BananaGuild. Now, when you award an item while standing in a raid group and no raid is started, a popup appears ("No raid is running in BananaLoot! ... Start it now?" with **Start raid** / **Later**) plus a line in the chat. It asks at most every 30 minutes. **Start raid** starts the raid that is selected in the main window (or opens the raid list if none is selected). Setting `noRaidWarn = false` in the settings switches it off.
 
 ## v3.76 (vs. v3.75)
 
