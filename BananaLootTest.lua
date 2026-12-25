@@ -374,7 +374,7 @@ end
 local TEST_MASTER_NAME = "Lootmaster (Test)"
 -- SYNC CHECK (3b): Im Sync Check wird jede Nachricht ZUSAETZLICH ECHT an Raid/Gruppe gesendet (an das
 -- BananaLoot Raider des anderen Clients) und mitgezaehlt. Lokal an das eigene Raider geht dann nichts.
-local SYNC_COUNT = { RS = true, RU = true, RT = true, RW = true, RC = true, AW = true }
+local SYNC_COUNT = { RS = true, RU = true, RT = true, RW = true, RC = true, AW = true, BA = true, BB = true }
 
 local function SyncChannel()
     if GetNumRaidMembers() > 0 then return "RAID" end
@@ -700,6 +700,28 @@ function TEST.SyncAnnounceBoss(b)
     TPrint("|cff33ccff[SYNC CHECK]|r " .. string.format(SL("Boss %d/%d: %s (%d Items). Verrolle und vergib alles; danach geht es automatisch weiter.",
         "Boss %d/%d: %s (%d items). Roll and award everything; it continues automatically."),
         b, table.getn(sc.bosses), boss.name, table.getn(boss.items)))
+    -- Raidlead-Boss-Ansage (BT/BA/BB) ECHT an den Raider: Boss-Info-Fenster dort (wie "Raider-Boss-Test", aber ueber das Netz).
+    -- Feld 1 sofort, Feld 2 nach 5 s. Bosse ohne Eintrag in den Raid-Daten (Custom) werden uebersprungen.
+    local raid = BananaLoot:RLGetRaid(sc.raidKey)
+    local want = string.lower(boss.name or "")
+    local found
+    if raid then
+        for i = 1, table.getn(raid.bosses) do
+            local rb = raid.bosses[i]
+            if string.lower(rb.label or "") == want then found = rb end
+            for u = 1, table.getn(rb.units or {}) do
+                if string.lower(rb.units[u]) == want then found = rb end
+            end
+        end
+    end
+    if found then
+        BananaLoot:RLAnnounceBoss(raid, found, "m1")
+        TSchedule(5, function()
+            if TEST.sync and TEST.syncIdx == b then BananaLoot:RLAnnounceBoss(raid, found, "m2") end
+        end)
+    else
+        TPrint(SL("  (keine Raidlead-Ansage fuer diesen Boss in den Raid-Daten)", "  (no raidlead announcement for this boss in the raid data)"))
+    end
 end
 
 local function SyncPrintSummary()
@@ -724,8 +746,8 @@ local function SyncPrintSummary()
     end
     TPrint("|cff33ccff[SYNC CHECK]|r " .. string.format(SL("%d Bosse OK, %d Fehler.", "%d bosses OK, %d failed."), ok, bad))
     if bad > 0 then
-        TPrint(SL("Tipp: Auf dem Raider-Client muss BananaLoot Raider (ab 1.21) laufen und der Roll-Sync an sein; beide im selben Raid/derselben Gruppe.",
-            "Hint: the other client needs BananaLoot Raider (1.21+) with roll sync enabled, in the same group."))
+        TPrint(SL("Tipp: Auf dem Raider-Client muss BananaLoot Raider (ab 1.22) laufen und der Roll-Sync an sein; beide im selben Raid/derselben Gruppe.",
+            "Hint: the other client needs BananaLoot Raider (1.22+) with roll sync enabled, in the same group."))
     end
 end
 

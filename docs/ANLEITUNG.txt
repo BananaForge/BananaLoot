@@ -301,7 +301,7 @@ Roll-Ablauf ausprobieren lassen -- ohne Raid und ohne echte Items.
 
  - SYNC CHECK (erster Eintrag der Auswahl): testet das Zusammenspiel zweier
    Clients. Du brauchst eine ECHTE Gruppe/einen Raid mit einem zweiten Client,
-   auf dem BananaLoot Raider (ab 1.21, Roll-Sync an) laeuft. Gespielt wird
+   auf dem BananaLoot Raider (ab 1.22, Roll-Sync an) laeuft. Gespielt wird
    Molten Core Boss fuer Boss (bis 6 Items je Boss, mit SR, Hard Reserve,
    Bankreserve, Raid-Roll). Die Sync-Nachrichten gehen hier ECHT ins Netz;
    nach jedem Boss meldet der Raider, wie viele er empfangen hat (OK/Fehler je

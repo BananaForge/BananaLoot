@@ -1,5 +1,9 @@
 # BananaLoot Changelog
 
+## v3.80 (vs. v3.79)
+
+- **Sync Check now includes the raidlead boss announcements.** At the start of each boss the boss info (field 1 immediately, field 2 after 5 s) is really sent to the Raider client, so its boss info window appears there like with the "Raider boss test" (bosses without an entry in the raid data are skipped). The per-boss check counts these messages too. Requires Raider 1.22.
+
 ## v3.79 (vs. v3.78)
 
 - **New test raid "Sync Check" (top of the test list).** Plays Molten Core boss by boss (up to 6 items per boss, with SR, Hard Reserve, Bank Reserve and Raid Roll cases). Unlike the other test raids, the sync messages (roll start/winner/award, SR overviews) are really sent to your raid/party, so a BananaLoot Raider on a second client (needs Raider 1.21+, roll sync on) receives them. After each boss the check compares sent vs. received messages and prints OK/error per boss and a summary at the end. Chat announcements stay local. A "skip boss" button is in the test window. Works in both directions (Forever client as master, 1.12 client as Raider, and reverse).
