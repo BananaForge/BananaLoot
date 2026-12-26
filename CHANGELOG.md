@@ -1,5 +1,9 @@
 # BananaLoot Changelog
 
+## v3.82 (vs. v3.81)
+
+- **Fix (Forever client):** Lua error when targeting ("cannot be indexed with secret keys"). The Forever client sometimes hides the name of a target; the boss detection now skips such targets. Nothing changes in the 1.12 client.
+
 ## v3.81 (vs. v3.80)
 
 - **One addon for both clients.** The same download now runs in the 1.12 client and in the Forever client; the addon detects which one it is. Nothing changes in the 1.12 client. New files are included: restart WoW completely after updating.

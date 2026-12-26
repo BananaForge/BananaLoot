@@ -5,7 +5,7 @@
 -- Vanilla 1.12 kompatibel (Lua 5.0 -> KEIN "#" Operator, KEIN string.gmatch!)
 
 BananaLoot = {}
-BananaLoot.VERSION = "3.81"
+BananaLoot.VERSION = "3.82"
 BananaLoot.DB_VERSION = 1 -- bei künftigen Strukturänderungen an BananaLoot_DB erhöhen und Migration in MigrateDB() ergänzen
 
 -- ============================================================
@@ -2549,7 +2549,7 @@ function BananaLoot:IsNameInGroup(name)
         if n and string.lower(n) == lname then return true end
     end
     for i = 1, GetNumPartyMembers() do
-        local n = UnitName("party" .. i)
+        local n = BLUnitName("party" .. i)
         if n and string.lower(n) == lname then return true end
     end
     return false
@@ -3054,10 +3054,10 @@ local function GetCurrentRosterSet()
     local n = GetNumRaidMembers()
     if n > 0 then
         for i = 1, n do
-            local name = UnitName("raid" .. i)
+            local name = BLUnitName("raid" .. i)
             if name then
                 set[name] = true
-                local _, class = UnitClass("raid" .. i)
+                local class = BLUnitClass("raid" .. i)
                 if class then BananaLoot.playerClasses[name] = class end
             end
         end
@@ -3068,10 +3068,10 @@ local function GetCurrentRosterSet()
         if myClass then BananaLoot.playerClasses[myName] = myClass end
         local pn = GetNumPartyMembers()
         for i = 1, pn do
-            local name = UnitName("party" .. i)
+            local name = BLUnitName("party" .. i)
             if name then
                 set[name] = true
-                local _, class = UnitClass("party" .. i)
+                local class = BLUnitClass("party" .. i)
                 if class then BananaLoot.playerClasses[name] = class end
             end
         end
@@ -3296,7 +3296,7 @@ end
 -- Unit-Token für den Handelspartner (Blizzard-FrameXML-Konvention).
 local function SnapshotTradeItems()
     if not BananaLoot:GetTradeTrackingEnabled() then return end
-    local partnerName = UnitName("NPC")
+    local partnerName = BLUnitName("NPC")
     if not partnerName then return end
     local myName = UnitName("player")
 
@@ -4175,11 +4175,11 @@ local function IsPlayerMasterLooter()
     local ok, method, mlPartyID, mlRaidID = pcall(BLGetLootMethod)
     if not ok or method ~= "master" then return false end
     if GetNumRaidMembers() > 0 then
-        if mlRaidID and UnitName("raid" .. mlRaidID) == UnitName("player") then return true end
+        if mlRaidID and BLUnitName("raid" .. mlRaidID) == UnitName("player") then return true end
         return false
     else
         if mlPartyID == 0 then return true end
-        if mlPartyID and UnitName("party" .. mlPartyID) == UnitName("player") then return true end
+        if mlPartyID and BLUnitName("party" .. mlPartyID) == UnitName("player") then return true end
         return false
     end
 end
@@ -4339,8 +4339,8 @@ function BananaLoot:OnLootOpened()
     -- Herkunft (Boss/Mob) merken: toter Target, sonst zuletzt gestorbener Mob
     do
         local src = self.testSource
-        if not src and UnitExists("target") and UnitIsDead("target") and not UnitIsPlayer("target") then
-            src = UnitName("target")
+        if not src and BLUnitFlag("UnitExists", "target") and BLUnitFlag("UnitIsDead", "target") and not BLUnitFlag("UnitIsPlayer", "target") then
+            src = BLUnitName("target")
         end
         src = src or self.lastKill or ""
         self.itemSource = self.itemSource or {}
@@ -6031,7 +6031,7 @@ end
 -- wechselt ggf. automatisch auf Masterloot.
 local function TryAutoMasterLoot()
     if not BananaLoot:GetAutoMasterLootEnabled() then return end
-    local name = UnitName("target")
+    local name = BLUnitName("target")
     if not name then return end
     local raid, boss = BananaLoot:FindBossByUnit(name)
     if not boss then return end
@@ -6313,9 +6313,9 @@ end
 function BananaLoot:RaidleadOnTarget()
     local rl = self:RLEnsure()
     if not rl.enabled then return end
-    if not UnitExists("target") or UnitIsPlayer("target") or UnitIsDead("target") then return end
-    if not UnitCanAttack("player", "target") then return end
-    local name = UnitName("target")
+    if not BLUnitFlag("UnitExists", "target") or BLUnitFlag("UnitIsPlayer", "target") or BLUnitFlag("UnitIsDead", "target") then return end
+    if not BLUnitFlag("UnitCanAttack", "player", "target") then return end
+    local name = BLUnitName("target")
     local raid, boss = self:FindBossByUnit(name)
     if not boss then return end
     if not self:RLIsBossEnabled(raid.key, boss.key) then return end

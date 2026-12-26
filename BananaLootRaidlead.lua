@@ -545,10 +545,10 @@ function BananaLoot:RLBossPopupOnTarget()
     local rl = self:RLEnsure()
     if not rl.enabled or rl.chatPopup == false then return end
     if not self.testMode and not self:RLCanSend() then return end
-    if not UnitExists("target") or UnitIsPlayer("target") or UnitIsDead("target") then return end
-    if not UnitCanAttack("player", "target") then return end
-    if UnitAffectingCombat and UnitAffectingCombat("player") then return end
-    local raid, boss = self:FindBossByUnit(UnitName("target"))
+    if not BLUnitFlag("UnitExists", "target") or BLUnitFlag("UnitIsPlayer", "target") or BLUnitFlag("UnitIsDead", "target") then return end
+    if not BLUnitFlag("UnitCanAttack", "player", "target") then return end
+    if UnitAffectingCombat and BLUnitFlag("UnitAffectingCombat", "player") then return end
+    local raid, boss = self:FindBossByUnit(BLUnitName("target"))
     if not boss or not self:RLIsBossEnabled(raid.key, boss.key) then return end
     local key = raid.key .. ":" .. boss.key
     if BP.shown[key] and (GetTime() - BP.shown[key]) < 300 then return end

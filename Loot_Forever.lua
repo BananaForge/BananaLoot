@@ -6,6 +6,28 @@
 -- Die Datei muss in Lua 5.0 UND 5.1 parsen (kein #, keine ... im Ausdruck, kein select).
 
 local G = _G or getfenv(0)
+-- Namen und Zustaende von Einheiten koennen in Forever "geheime Werte" sein (Vergleich, Nachschlagen und if werfen dann Fehler):
+-- dann nil liefern, als waere nichts bekannt. Im 1.12er Client reine Durchreicher.
+-- Steht vor BLF_LOADED, damit die Namen auch da sind, wenn das andere Addon noch eine aeltere Kopie geladen hat.
+G.BLUnitName = function(unit)
+  local n = G.UnitName(unit)
+  if G.issecretvalue and G.issecretvalue(n) then return nil end
+  return n
+end
+G.BLUnitFlag = function(fname, a, b)
+  local f = G[fname]
+  if not f then return nil end
+  local r
+  if b then r = f(a, b) else r = f(a) end
+  if G.issecretvalue and G.issecretvalue(r) then return nil end
+  return r
+end
+G.BLUnitClass = function(unit)
+  local _, c = G.UnitClass(unit)
+  if G.issecretvalue and G.issecretvalue(c) then return nil end
+  return c
+end
+
 if G.BLF_LOADED then return end
 G.BLF_LOADED = true
 
@@ -63,6 +85,7 @@ end
 
 -- Namen: Forever haengt bei fremden Realms "-Realm" an
 local function norm(n)
+  if G.issecretvalue and G.issecretvalue(n) then return nil end
   if type(n) ~= "string" then return n end
   return (string.gsub(n, "%-.*$", ""))
 end
