@@ -157,8 +157,8 @@ local function AttachIconTooltip(row)
     row.iconFrame:SetScript("OnMouseUp", function()
         if arg1 == "LeftButton" and IsShiftKeyDown() and row.currentLink
             and string.find(row.currentLink, "|Hitem:") and string.find(row.currentLink, "|h%[")
-            and ChatFrameEditBox and ChatFrameEditBox:IsVisible() then
-            ChatFrameEditBox:Insert(row.currentLink)
+            then
+            BLChatInsert(row.currentLink)
         end
     end)
 end
@@ -166,7 +166,7 @@ end
 -- ============================================================
 -- 1) SR-FENSTER: dauerhafte Uebersicht aller aktuellen Reservierungen
 -- ============================================================
-local srFrame = CreateFrame("Frame", "BananaLootSRFrame", UIParent)
+local srFrame = BBCreateFrame("Frame", "BananaLootSRFrame", UIParent)
 srFrame:SetWidth(460)
 srFrame:SetHeight(530)
 srFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -216,12 +216,12 @@ srRaidNameText:SetText("")
 -- Sprache sofort um (aktive Sprache golden, die andere grau).
 BananaLoot_UI.langBtns = {}
 function BananaLoot_UI:AddLangButtons(frame, name)
-    local en = CreateFrame("Button", name .. "LangEn", frame, "UIPanelButtonTemplate")
+    local en = BBCreateFrame("Button", name .. "LangEn", frame, "UIPanelButtonTemplate")
     en:SetWidth(30)
     en:SetHeight(18)
     en:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -40, -9)
     en:SetText("EN")
-    local de = CreateFrame("Button", name .. "LangDe", frame, "UIPanelButtonTemplate")
+    local de = BBCreateFrame("Button", name .. "LangDe", frame, "UIPanelButtonTemplate")
     de:SetWidth(30)
     de:SetHeight(18)
     de:SetPoint("RIGHT", en, "LEFT", -2, 0)
@@ -253,7 +253,7 @@ function BananaLoot_UI:UpdateLangButtons()
     end
 end
 
-local srCloseBtn = CreateFrame("Button", "BananaLootSRFrameCloseButton", srFrame, "UIPanelCloseButton")
+local srCloseBtn = BBCreateFrame("Button", "BananaLootSRFrameCloseButton", srFrame, "UIPanelCloseButton")
 srCloseBtn:SetPoint("TOPRIGHT", srFrame, "TOPRIGHT", -6, -6)
 BananaLoot_UI:AddLangButtons(srFrame, "BananaLootSRFrame")
 srCloseBtn:SetScript("OnClick", function()
@@ -265,7 +265,7 @@ end)
 -- ShowHelp, definiert in BananaLootExtra.lua). Bewusst hier im SR-Fenster
 -- statt in den Optionen, damit man auch mitten im Loot-Prozess schnell
 -- reinschauen kann, ohne extra die Optionen öffnen zu müssen.
-local srHelpBtn = CreateFrame("Button", "BananaLootSRHelpBtn", srFrame, "UIPanelButtonTemplate")
+local srHelpBtn = BBCreateFrame("Button", "BananaLootSRHelpBtn", srFrame, "UIPanelButtonTemplate")
 srHelpBtn:SetWidth(30)
 srHelpBtn:SetHeight(20)
 -- Steuerzeile (rechtsbuendig mit der Liste), nicht mehr am oberen Fensterrand
@@ -282,7 +282,7 @@ srHelpBtn:SetScript("OnEnter", function()
 end)
 srHelpBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-local srBRBtn = CreateFrame("Button", "BananaLootSRBRBtn", srFrame, "UIPanelButtonTemplate")
+local srBRBtn = BBCreateFrame("Button", "BananaLootSRBRBtn", srFrame, "UIPanelButtonTemplate")
 srBRBtn:SetWidth(34)
 srBRBtn:SetHeight(20)
 srBRBtn:SetPoint("RIGHT", srHelpBtn, "LEFT", -4, 0)
@@ -298,7 +298,7 @@ srBRBtn:SetScript("OnEnter", function()
 end)
 srBRBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-local srHRBtn = CreateFrame("Button", "BananaLootSRHRBtn", srFrame, "UIPanelButtonTemplate")
+local srHRBtn = BBCreateFrame("Button", "BananaLootSRHRBtn", srFrame, "UIPanelButtonTemplate")
 srHRBtn:SetWidth(34)
 srHRBtn:SetHeight(20)
 srHRBtn:SetPoint("RIGHT", srBRBtn, "LEFT", -4, 0)
@@ -314,7 +314,7 @@ srHRBtn:SetScript("OnEnter", function()
 end)
 srHRBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-local srRLBtn = CreateFrame("Button", "BananaLootSRRLBtn", srFrame, "UIPanelButtonTemplate")
+local srRLBtn = BBCreateFrame("Button", "BananaLootSRRLBtn", srFrame, "UIPanelButtonTemplate")
 srRLBtn:SetWidth(34)
 srRLBtn:SetHeight(20)
 srRLBtn:SetPoint("RIGHT", srHRBtn, "LEFT", -4, 0)
@@ -338,7 +338,7 @@ local srHint = srFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 srHint:SetPoint("TOPLEFT", srFrame, "TOPLEFT", 20, -80)
 srHint:SetText(BananaLoot:L("UI_HINT"))
 
-local exportBtn = CreateFrame("Button", "BananaLootExportBtn", srFrame, "UIPanelButtonTemplate")
+local exportBtn = BBCreateFrame("Button", "BananaLootExportBtn", srFrame, "UIPanelButtonTemplate")
 exportBtn:SetWidth(90)
 exportBtn:SetHeight(20)
 exportBtn:SetPoint("TOPLEFT", srFrame, "TOPLEFT", 20, -100)
@@ -348,7 +348,7 @@ exportBtn:SetScript("OnClick", function()
     BananaLoot_UI:ShowExport()
 end)
 
-local importBtn = CreateFrame("Button", "BananaLootImportBtn", srFrame, "UIPanelButtonTemplate")
+local importBtn = BBCreateFrame("Button", "BananaLootImportBtn", srFrame, "UIPanelButtonTemplate")
 importBtn:SetWidth(90)
 importBtn:SetHeight(20)
 importBtn:SetPoint("LEFT", exportBtn, "RIGHT", 6, 0)
@@ -358,7 +358,7 @@ importBtn:SetScript("OnClick", function()
     BananaLoot_UI:ShowImport()
 end)
 
-local optionsBtn = CreateFrame("Button", "BananaLootOptionsBtn", srFrame, "UIPanelButtonTemplate")
+local optionsBtn = BBCreateFrame("Button", "BananaLootOptionsBtn", srFrame, "UIPanelButtonTemplate")
 optionsBtn:SetWidth(90)
 optionsBtn:SetHeight(20)
 optionsBtn:SetPoint("LEFT", importBtn, "RIGHT", 6, 0)
@@ -373,7 +373,7 @@ end)
 -- einzuschränken. Textbasiert über UIPanelButtonTemplate (wie alle anderen
 -- Buttons) statt eigener Icon-Texturen -- Blizzards LockButton-Texturen
 -- waren auf diesem Server-Client nicht zuverlässig sichtbar.
-local lockBtn = CreateFrame("Button", "BananaLootLockBtn", srFrame, "UIPanelButtonTemplate")
+local lockBtn = BBCreateFrame("Button", "BananaLootLockBtn", srFrame, "UIPanelButtonTemplate")
 lockBtn:SetWidth(76)
 lockBtn:SetHeight(20)
 lockBtn:SetPoint("LEFT", optionsBtn, "RIGHT", 6, 0)
@@ -415,15 +415,15 @@ lockBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 -- ML/GL-Mini-Button: wechselt die eigentliche WoW-Loot-Methode zwischen
 -- Masterloot (du selbst) und Gruppenloot mit einem Klick, ohne den Umweg
 -- über das Blizzard-Raidoptionen-Menü. Funktioniert nur als Gruppen-/
--- Raidleiter (native Einschränkung von SetLootMethod), ansonsten bleibt
+-- Raidleiter (native Einschränkung von BLSetLootMethod), ansonsten bleibt
 -- die Loot-Methode unverändert, egal wie oft geklickt wird.
-local lootMethodBtn = CreateFrame("Button", "BananaLootLootMethodBtn", srFrame, "UIPanelButtonTemplate")
+local lootMethodBtn = BBCreateFrame("Button", "BananaLootLootMethodBtn", srFrame, "UIPanelButtonTemplate")
 lootMethodBtn:SetWidth(34)
 lootMethodBtn:SetHeight(20)
 lootMethodBtn:SetPoint("LEFT", lockBtn, "RIGHT", 6, 0)
 
 local function UpdateLootMethodButtonText()
-    local ok, method = pcall(GetLootMethod)
+    local ok, method = pcall(BLGetLootMethod)
     if ok and method == "master" then
         lootMethodBtn:SetText("ML")
     else
@@ -434,13 +434,13 @@ UpdateLootMethodButtonText()
 
 lootMethodBtn:SetScript("OnClick", function()
     BananaLoot:PlayClickSound()
-    local ok, method = pcall(GetLootMethod)
+    local ok, method = pcall(BLGetLootMethod)
     if ok and method == "master" then
-        SetLootMethod("group")
+        BLSetLootMethod("group")
     else
-        SetLootMethod("master", UnitName("player"))
+        BLSetLootMethod("master", UnitName("player"))
     end
-    -- GetLootMethod() spiegelt eine Serveränderung nicht zwingend im
+    -- BLGetLootMethod() spiegelt eine Serveränderung nicht zwingend im
     -- selben Frame wider -- optimistisches Update hier, zusätzlich per
     -- PARTY_LOOT_METHOD_CHANGED-Event unten nochmal abgesichert.
     UpdateLootMethodButtonText()
@@ -453,7 +453,7 @@ lootMethodBtn:SetScript("OnEnter", function()
 end)
 lootMethodBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-local lootMethodEventFrame = CreateFrame("Frame")
+local lootMethodEventFrame = BBCreateFrame("Frame")
 lootMethodEventFrame:RegisterEvent("PARTY_LOOT_METHOD_CHANGED")
 lootMethodEventFrame:SetScript("OnEvent", function()
     UpdateLootMethodButtonText()
@@ -462,7 +462,7 @@ end)
 -- Button, um das separate Loot-Fenster manuell zu oeffnen/schliessen
 -- (es oeffnet sich zusaetzlich automatisch bei LOOT_OPENED, siehe
 -- BananaLoot:OnLootOpened -> BananaLoot_UI:ShowLoot()).
-local openLootBtn = CreateFrame("Button", "BananaLootOpenLootBtn", srFrame, "UIPanelButtonTemplate")
+local openLootBtn = BBCreateFrame("Button", "BananaLootOpenLootBtn", srFrame, "UIPanelButtonTemplate")
 openLootBtn:SetWidth(120)
 openLootBtn:SetHeight(20)
 -- Eigene zweite Zeile statt an lockBtn angehängt: die erste Zeile
@@ -486,7 +486,7 @@ openLootBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 -- Raid speichern/laden (siehe BananaLootExtra.lua für die zugehörigen
 -- Fenster BananaLoot_UI:ShowSaveRaid()/ShowLoadRaidList()) -- in
 -- derselben zweiten Zeile wie "Loot-Fenster", passt bequem hinein.
-local saveRaidBtn = CreateFrame("Button", "BananaLootSaveRaidBtn", srFrame, "UIPanelButtonTemplate")
+local saveRaidBtn = BBCreateFrame("Button", "BananaLootSaveRaidBtn", srFrame, "UIPanelButtonTemplate")
 saveRaidBtn:SetWidth(110)
 saveRaidBtn:SetHeight(20)
 saveRaidBtn:SetPoint("LEFT", openLootBtn, "RIGHT", 6, 0)
@@ -496,7 +496,7 @@ saveRaidBtn:SetScript("OnClick", function()
     if BananaLoot_UI.ShowSaveRaid then BananaLoot_UI:ShowSaveRaid() end
 end)
 
-local loadRaidBtn = CreateFrame("Button", "BananaLootLoadRaidBtn", srFrame, "UIPanelButtonTemplate")
+local loadRaidBtn = BBCreateFrame("Button", "BananaLootLoadRaidBtn", srFrame, "UIPanelButtonTemplate")
 loadRaidBtn:SetWidth(110)
 loadRaidBtn:SetHeight(20)
 loadRaidBtn:SetPoint("LEFT", saveRaidBtn, "RIGHT", 6, 0)
@@ -509,7 +509,7 @@ end)
 -- Quick-Access fuer das LFM-Fenster (siehe BananaLootExtra.lua), damit
 -- man nicht zwingend "/bl lfm" tippen muss. Gleiche Zeile wie Loot-
 -- Fenster/Raid speichern/Raid laden, noch knapp Platz vorhanden.
-local lfmQuickBtn = CreateFrame("Button", "BananaLootLFMQuickBtn", srFrame, "UIPanelButtonTemplate")
+local lfmQuickBtn = BBCreateFrame("Button", "BananaLootLFMQuickBtn", srFrame, "UIPanelButtonTemplate")
 lfmQuickBtn:SetWidth(50)
 lfmQuickBtn:SetHeight(20)
 lfmQuickBtn:SetPoint("LEFT", loadRaidBtn, "RIGHT", 6, 0)
@@ -532,8 +532,8 @@ lfmQuickBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 -- da sie unabhängig davon sind, wo die auslösenden Buttons liegen.
 
 -- Bestätigungsdialog für "Neuer Raid" (nur falls StaticPopup verfügbar)
-if StaticPopupDialogs then
-    StaticPopupDialogs["BANANALOOT_CONFIRM_RESET"] = {
+if BLPopupDialogs then
+    BLPopupDialogs["BANANALOOT_CONFIRM_RESET"] = {
         text = BananaLoot:L("UI_POPUP_RESET_TEXT"),
         button1 = BananaLoot:L("UI_POPUP_YES"),
         button2 = BananaLoot:L("UI_POPUP_CANCEL"),
@@ -546,7 +546,7 @@ if StaticPopupDialogs then
         hideOnEscape = true,
     }
 
-    StaticPopupDialogs["BANANALOOT_CONFIRM_WIPE"] = {
+    BLPopupDialogs["BANANALOOT_CONFIRM_WIPE"] = {
         text = BananaLoot:L("UI_POPUP_WIPE_TEXT"),
         button1 = BananaLoot:L("UI_POPUP_WIPE_YES"),
         button2 = BananaLoot:L("UI_POPUP_CANCEL"),
@@ -580,16 +580,16 @@ function BananaLoot_UI.AttachWheel(sf, step)
         if nv < 0 then nv = 0 end
         if nv > max then nv = max end
         sf:SetVerticalScroll(nv)
-        local bar = getglobal(sf:GetName() .. "ScrollBar")
+        local bar = BBGetGlobal(sf:GetName() .. "ScrollBar")
         if bar then bar:SetValue(nv) end
     end)
 end
 
-local srScrollFrame = CreateFrame("ScrollFrame", "BananaLootSRScrollFrame", srFrame, "UIPanelScrollFrameTemplate")
+local srScrollFrame = BBCreateFrame("ScrollFrame", "BananaLootSRScrollFrame", srFrame, "UIPanelScrollFrameTemplate")
 srScrollFrame:SetPoint("TOPLEFT", srFrame, "TOPLEFT", 20, -150)
 srScrollFrame:SetPoint("BOTTOMRIGHT", srFrame, "BOTTOMRIGHT", -34, 20)
 
-local srScrollChild = CreateFrame("Frame", "BananaLootSRScrollChild", srScrollFrame)
+local srScrollChild = BBCreateFrame("Frame", "BananaLootSRScrollChild", srScrollFrame)
 srScrollChild:SetWidth(400)
 srScrollChild:SetHeight(1) -- wird dynamisch angepasst
 srScrollFrame:SetScrollChild(srScrollChild)
@@ -599,7 +599,7 @@ BananaLoot_UI.AttachWheel(srScrollFrame, SR_ROW_HEIGHT)
 -- kein Status/Roll/ARF/Award noetig, da hier nur die reine Reservierung
 -- angezeigt wird, keine aktive Loot-Vergabe.
 local function CreateSRRow(index)
-    local row = CreateFrame("Frame", "BananaLootSRRow" .. index, srScrollChild)
+    local row = BBCreateFrame("Frame", "BananaLootSRRow" .. index, srScrollChild)
     row:SetWidth(400)
     row:SetHeight(SR_ROW_HEIGHT)
     row:SetPoint("TOPLEFT", srScrollChild, "TOPLEFT", 0, -(index - 1) * SR_ROW_HEIGHT)
@@ -613,7 +613,7 @@ local function CreateSRRow(index)
     row.icon:SetHeight(22)
     row.icon:SetPoint("TOPLEFT", row, "TOPLEFT", 4, -4)
 
-    row.iconFrame = CreateFrame("Frame", nil, row)
+    row.iconFrame = BBCreateFrame("Frame", nil, row)
     row.iconFrame:SetWidth(22)
     row.iconFrame:SetHeight(22)
     row.iconFrame:SetPoint("TOPLEFT", row, "TOPLEFT", 4, -4)
@@ -625,7 +625,7 @@ local function CreateSRRow(index)
     row.itemText:SetJustifyH("LEFT")
     row.itemText:SetWidth(250)
 
-    row.manageBtn = CreateFrame("Button", "BananaLootSRRow" .. index .. "ManageBtn", row, "UIPanelButtonTemplate")
+    row.manageBtn = BBCreateFrame("Button", "BananaLootSRRow" .. index .. "ManageBtn", row, "UIPanelButtonTemplate")
     row.manageBtn:SetWidth(74)
     row.manageBtn:SetHeight(16)
     row.manageBtn:SetPoint("TOPRIGHT", row, "TOPRIGHT", -2, -3)
@@ -733,7 +733,7 @@ end
 -- 2) LOOT-FENSTER: nur die aktuell im echten Loot-Fenster sichtbaren
 -- Items, mit Roll/ARF/Vergabe. Oeffnet sich automatisch bei LOOT_OPENED.
 -- ============================================================
-local lootFrame = CreateFrame("Frame", "BananaLootFrame", UIParent)
+local lootFrame = BBCreateFrame("Frame", "BananaLootFrame", UIParent)
 lootFrame:SetWidth(600)
 lootFrame:SetHeight(560)
 lootFrame:SetPoint("CENTER", UIParent, "CENTER", 30, -30)
@@ -765,7 +765,7 @@ lootTitle:SetPoint("TOP", lootFrame, "TOP", 0, -18)
 lootTitleIcon:SetPoint("RIGHT", lootTitle, "LEFT", -6, 0)
 
 BananaLoot_UI:AddLangButtons(lootFrame, "BananaLootFrame")
-local lootCloseBtn = CreateFrame("Button", "BananaLootFrameCloseButton", lootFrame, "UIPanelCloseButton")
+local lootCloseBtn = BBCreateFrame("Button", "BananaLootFrameCloseButton", lootFrame, "UIPanelCloseButton")
 lootCloseBtn:SetPoint("TOPRIGHT", lootFrame, "TOPRIGHT", -6, -6)
 lootCloseBtn:SetScript("OnClick", function()
     BananaLoot:PlayClickSound()
@@ -777,7 +777,7 @@ end)
 -- aktuellen Zustand als Beschriftung (analog zum Gesperrt/Offen-Button
 -- im SR-Fenster) -- Ausschalten bricht einen GERADE laufenden Roll
 -- bewusst NICHT ab (siehe Tooltip), dafür bleibt /bl stop zuständig.
-local autoToggleBtn = CreateFrame("Button", "BananaLootAutoToggleBtn", lootFrame, "UIPanelButtonTemplate")
+local autoToggleBtn = BBCreateFrame("Button", "BananaLootAutoToggleBtn", lootFrame, "UIPanelButtonTemplate")
 autoToggleBtn:SetWidth(100)
 autoToggleBtn:SetHeight(20)
 autoToggleBtn:SetPoint("TOPLEFT", lootFrame, "TOPLEFT", 20, -50)
@@ -812,7 +812,7 @@ autoToggleBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 -- Stop-Button: bricht Auto-Modus UND einen gerade laufenden Roll sofort
 -- ab (wie /bl stop) -- im Gegensatz zum Auto-Toggle-Button oben, der
 -- beim Ausschalten einen laufenden Roll bewusst weiterlaufen lässt.
-local stopBtn = CreateFrame("Button", "BananaLootStopBtn", lootFrame, "UIPanelButtonTemplate")
+local stopBtn = BBCreateFrame("Button", "BananaLootStopBtn", lootFrame, "UIPanelButtonTemplate")
 stopBtn:SetWidth(70)
 stopBtn:SetHeight(20)
 stopBtn:SetPoint("LEFT", autoToggleBtn, "RIGHT", 6, 0)
@@ -838,11 +838,11 @@ local lootOverflowText = lootFrame:CreateFontString(nil, "OVERLAY", "GameFontDis
 lootOverflowText:SetPoint("BOTTOM", lootFrame, "BOTTOM", 0, 4)
 lootOverflowText:SetText("")
 
-local lootScrollFrame = CreateFrame("ScrollFrame", "BananaLootScrollFrame", lootFrame, "UIPanelScrollFrameTemplate")
+local lootScrollFrame = BBCreateFrame("ScrollFrame", "BananaLootScrollFrame", lootFrame, "UIPanelScrollFrameTemplate")
 lootScrollFrame:SetPoint("TOPLEFT", lootFrame, "TOPLEFT", 20, -76)
 lootScrollFrame:SetPoint("BOTTOMRIGHT", lootFrame, "BOTTOMRIGHT", -34, 20)
 
-local lootScrollChild = CreateFrame("Frame", "BananaLootScrollChild", lootScrollFrame)
+local lootScrollChild = BBCreateFrame("Frame", "BananaLootScrollChild", lootScrollFrame)
 lootScrollChild:SetWidth(540)
 lootScrollChild:SetHeight(1) -- wird dynamisch angepasst
 lootScrollFrame:SetScrollChild(lootScrollChild)
@@ -867,7 +867,7 @@ end
 --   3        Status (wartet auf ..., Gewinner ...)
 --   4        Gewinner / Disenchanter          [Vergeben]
 local function CreateLootRow(index)
-    local row = CreateFrame("Frame", "BananaLootRow" .. index, lootScrollChild)
+    local row = BBCreateFrame("Frame", "BananaLootRow" .. index, lootScrollChild)
     row:SetWidth(540)
     row:SetHeight(LOOT_ROW_HEIGHT - 4)
     row:SetPoint("TOPLEFT", lootScrollChild, "TOPLEFT", 0, -(index - 1) * LOOT_ROW_HEIGHT)
@@ -885,7 +885,7 @@ local function CreateLootRow(index)
     row.icon:SetHeight(32)
     row.icon:SetPoint("TOPLEFT", row, "TOPLEFT", 9, -9)
 
-    row.iconFrame = CreateFrame("Frame", nil, row)
+    row.iconFrame = BBCreateFrame("Frame", nil, row)
     row.iconFrame:SetWidth(32)
     row.iconFrame:SetHeight(32)
     row.iconFrame:SetPoint("TOPLEFT", row, "TOPLEFT", 9, -9)
@@ -899,21 +899,21 @@ local function CreateLootRow(index)
     row.itemText:SetWidth(236)
     row.itemText:SetHeight(16)
 
-    row.manageBtn = CreateFrame("Button", "BananaLootRow" .. index .. "ManageBtn", row, "UIPanelButtonTemplate")
+    row.manageBtn = BBCreateFrame("Button", "BananaLootRow" .. index .. "ManageBtn", row, "UIPanelButtonTemplate")
     row.manageBtn:SetWidth(78)
     row.manageBtn:SetHeight(20)
     row.manageBtn:SetPoint("TOPRIGHT", row, "TOPRIGHT", -8, -8)
     row.manageBtn:SetText(BananaLoot:L("UI_BTN_MANAGE"))
     SmallTip(row.manageBtn, "UI_BTN_MANAGE_TIP")
 
-    row.arfBtn = CreateFrame("Button", "BananaLootRow" .. index .. "ArfBtn", row, "UIPanelButtonTemplate")
+    row.arfBtn = BBCreateFrame("Button", "BananaLootRow" .. index .. "ArfBtn", row, "UIPanelButtonTemplate")
     row.arfBtn:SetWidth(84)
     row.arfBtn:SetHeight(20)
     row.arfBtn:SetPoint("RIGHT", row.manageBtn, "LEFT", -4, 0)
     row.arfBtn:SetText(BananaLoot:L("UI_BTN_ARF"))
     SmallTip(row.arfBtn, "UI_BTN_ARF_TIP")
 
-    row.rollBtn = CreateFrame("Button", "BananaLootRow" .. index .. "RollBtn", row, "UIPanelButtonTemplate")
+    row.rollBtn = BBCreateFrame("Button", "BananaLootRow" .. index .. "RollBtn", row, "UIPanelButtonTemplate")
     row.rollBtn:SetWidth(100)
     row.rollBtn:SetHeight(20)
     row.rollBtn:SetPoint("RIGHT", row.arfBtn, "LEFT", -4, 0)
@@ -929,7 +929,7 @@ local function CreateLootRow(index)
     row.playersText:SetHeight(12)
 
     -- Haken "Raid-Roll" (rechts neben den Textzeilen 2/3): Item auf die Raid-Roll-Liste setzen
-    row.rrCheck = CreateFrame("CheckButton", "BananaLootRow" .. index .. "RRCheck", row, "UICheckButtonTemplate")
+    row.rrCheck = BBCreateFrame("CheckButton", "BananaLootRow" .. index .. "RRCheck", row, "UICheckButtonTemplate")
     row.rrCheck:SetWidth(24)
     row.rrCheck:SetHeight(24)
     row.rrCheck:SetPoint("TOPRIGHT", row, "TOPRIGHT", -192, -32)
@@ -961,7 +961,7 @@ local function CreateLootRow(index)
     row.rrCheck:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     -- Haken "Auto": Item vom Auto-Modus abarbeiten lassen (ohne Haken = manuell)
-    row.autoCheck = CreateFrame("CheckButton", "BananaLootRow" .. index .. "AutoCheck", row, "UICheckButtonTemplate")
+    row.autoCheck = BBCreateFrame("CheckButton", "BananaLootRow" .. index .. "AutoCheck", row, "UICheckButtonTemplate")
     row.autoCheck:SetWidth(24)
     row.autoCheck:SetHeight(24)
     row.autoCheck:SetPoint("TOPRIGHT", row, "TOPRIGHT", -112, -32)
@@ -992,7 +992,7 @@ local function CreateLootRow(index)
     row.autoCheck:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     -- Button "Zuweisen": Item manuell an ein Raid-Mitglied (Auswahl + doppelte Bestaetigung)
-    row.assignBtn = CreateFrame("Button", "BananaLootRow" .. index .. "AssignBtn", row, "UIPanelButtonTemplate")
+    row.assignBtn = BBCreateFrame("Button", "BananaLootRow" .. index .. "AssignBtn", row, "UIPanelButtonTemplate")
     row.assignBtn:SetWidth(90)
     row.assignBtn:SetHeight(20)
     row.assignBtn:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -116, 7)
@@ -1014,7 +1014,7 @@ local function CreateLootRow(index)
     row.assignBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     -- Haken "BR": Item auf die Bankchar-Liste setzen (geht dann automatisch an den BR-Looter)
-    row.brCheck = CreateFrame("CheckButton", "BananaLootRow" .. index .. "BRCheck", row, "UICheckButtonTemplate")
+    row.brCheck = BBCreateFrame("CheckButton", "BananaLootRow" .. index .. "BRCheck", row, "UICheckButtonTemplate")
     row.brCheck:SetWidth(24)
     row.brCheck:SetHeight(24)
     row.brCheck:SetPoint("TOPRIGHT", row, "TOPRIGHT", -44, -32)
@@ -1060,7 +1060,7 @@ local function CreateLootRow(index)
     row.winnerText:SetWidth(280)
     row.winnerText:SetHeight(14)
 
-    row.awardBtn = CreateFrame("Button", "BananaLootRow" .. index .. "AwardBtn", row, "UIPanelButtonTemplate")
+    row.awardBtn = BBCreateFrame("Button", "BananaLootRow" .. index .. "AwardBtn", row, "UIPanelButtonTemplate")
     row.awardBtn:SetWidth(100)
     row.awardBtn:SetHeight(20)
     row.awardBtn:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -8, 7)
@@ -1357,7 +1357,7 @@ end
 -- ein manueller /roll keine SR-Berechtigung, das prüft weiterhin
 -- ausschließlich der Loot-Master lokal).
 -- ============================================================
-local rollSyncFrame = CreateFrame("Frame", "BananaLootRollSyncFrame", UIParent)
+local rollSyncFrame = BBCreateFrame("Frame", "BananaLootRollSyncFrame", UIParent)
 rollSyncFrame:SetWidth(260)
 rollSyncFrame:SetHeight(320)
 rollSyncFrame:SetPoint("CENTER", UIParent, "CENTER", -260, 0)
@@ -1376,7 +1376,7 @@ rollSyncFrame:SetScript("OnDragStop", function() rollSyncFrame:StopMovingOrSizin
 rollSyncFrame:SetFrameStrata("HIGH")
 rollSyncFrame:Hide()
 
-local rsCloseBtn = CreateFrame("Button", "BananaLootRollSyncCloseButton", rollSyncFrame, "UIPanelCloseButton")
+local rsCloseBtn = BBCreateFrame("Button", "BananaLootRollSyncCloseButton", rollSyncFrame, "UIPanelCloseButton")
 rsCloseBtn:SetPoint("TOPRIGHT", rollSyncFrame, "TOPRIGHT", -4, -4)
 rsCloseBtn:SetScript("OnClick", function()
     BananaLoot:PlayClickSound()
@@ -1392,7 +1392,7 @@ rsIcon:SetWidth(28)
 rsIcon:SetHeight(28)
 rsIcon:SetPoint("TOPLEFT", rollSyncFrame, "TOPLEFT", 16, -36)
 
-local rsIconFrame = CreateFrame("Frame", nil, rollSyncFrame)
+local rsIconFrame = BBCreateFrame("Frame", nil, rollSyncFrame)
 rsIconFrame:SetWidth(28)
 rsIconFrame:SetHeight(28)
 rsIconFrame:SetPoint("TOPLEFT", rollSyncFrame, "TOPLEFT", 16, -36)
@@ -1416,11 +1416,11 @@ rsStatusText:SetPoint("TOPLEFT", rsModeText, "BOTTOMLEFT", 0, -8)
 rsStatusText:SetWidth(220)
 rsStatusText:SetJustifyH("LEFT")
 
-local rsScroll = CreateFrame("ScrollFrame", "BananaLootRollSyncScroll", rollSyncFrame, "UIPanelScrollFrameTemplate")
+local rsScroll = BBCreateFrame("ScrollFrame", "BananaLootRollSyncScroll", rollSyncFrame, "UIPanelScrollFrameTemplate")
 rsScroll:SetPoint("TOPLEFT", rollSyncFrame, "TOPLEFT", 16, -112)
 rsScroll:SetPoint("BOTTOMRIGHT", rollSyncFrame, "BOTTOMRIGHT", -30, 60)
 
-local rsChild = CreateFrame("Frame", "BananaLootRollSyncScrollChild", rsScroll)
+local rsChild = BBCreateFrame("Frame", "BananaLootRollSyncScrollChild", rsScroll)
 rsChild:SetWidth(200)
 rsChild:SetHeight(1)
 rsScroll:SetScrollChild(rsChild)
@@ -1430,7 +1430,7 @@ local RS_MAX = 15
 local rsRows = {}
 
 local function CreateRSListRow(i)
-    local r = CreateFrame("Frame", "BananaLootRollSyncRow" .. i, rsChild)
+    local r = BBCreateFrame("Frame", "BananaLootRollSyncRow" .. i, rsChild)
     r:SetWidth(200)
     r:SetHeight(RS_ROW_H)
     r:SetPoint("TOPLEFT", rsChild, "TOPLEFT", 0, -(i - 1) * RS_ROW_H)
@@ -1456,7 +1456,7 @@ local rsOverflowText = rollSyncFrame:CreateFontString(nil, "OVERLAY", "GameFontD
 rsOverflowText:SetPoint("BOTTOM", rollSyncFrame, "BOTTOM", 0, 66)
 rsOverflowText:SetText("")
 
-local rsMsBtn = CreateFrame("Button", "BananaLootRollSyncMsBtn", rollSyncFrame, "UIPanelButtonTemplate")
+local rsMsBtn = BBCreateFrame("Button", "BananaLootRollSyncMsBtn", rollSyncFrame, "UIPanelButtonTemplate")
 rsMsBtn:SetWidth(60)
 rsMsBtn:SetHeight(20)
 rsMsBtn:SetPoint("BOTTOMLEFT", rollSyncFrame, "BOTTOMLEFT", 16, 16)
@@ -1466,7 +1466,7 @@ rsMsBtn:SetScript("OnClick", function()
     RandomRoll(1, 100)
 end)
 
-local rsOsBtn = CreateFrame("Button", "BananaLootRollSyncOsBtn", rollSyncFrame, "UIPanelButtonTemplate")
+local rsOsBtn = BBCreateFrame("Button", "BananaLootRollSyncOsBtn", rollSyncFrame, "UIPanelButtonTemplate")
 rsOsBtn:SetWidth(60)
 rsOsBtn:SetHeight(20)
 rsOsBtn:SetPoint("LEFT", rsMsBtn, "RIGHT", 6, 0)
@@ -1476,7 +1476,7 @@ rsOsBtn:SetScript("OnClick", function()
     RandomRoll(1, 99)
 end)
 
-local rsTmBtn = CreateFrame("Button", "BananaLootRollSyncTmBtn", rollSyncFrame, "UIPanelButtonTemplate")
+local rsTmBtn = BBCreateFrame("Button", "BananaLootRollSyncTmBtn", rollSyncFrame, "UIPanelButtonTemplate")
 rsTmBtn:SetWidth(60)
 rsTmBtn:SetHeight(20)
 rsTmBtn:SetPoint("LEFT", rsOsBtn, "RIGHT", 6, 0)
@@ -1699,7 +1699,7 @@ end
 -- ------------------------------------------------------------
 -- Live-Update während ein Roll-Timer läuft + Icon-/Link-Nachlade-Retry
 -- ------------------------------------------------------------
-local ticker = CreateFrame("Frame")
+local ticker = BBCreateFrame("Frame")
 local lastUpdate = 0
 ticker:SetScript("OnUpdate", function()
     lastUpdate = lastUpdate + arg1
@@ -1784,16 +1784,16 @@ function BananaLoot_UI:ApplyLocale()
     rsTmBtn:SetText(BananaLoot:L("RSWIN_TM_BTN"))
     if rollSyncState.active then RefreshRollSyncPopup() end
 
-    if StaticPopupDialogs then
-        if StaticPopupDialogs["BANANALOOT_CONFIRM_RESET"] then
-            StaticPopupDialogs["BANANALOOT_CONFIRM_RESET"].text = BananaLoot:L("UI_POPUP_RESET_TEXT")
-            StaticPopupDialogs["BANANALOOT_CONFIRM_RESET"].button1 = BananaLoot:L("UI_POPUP_YES")
-            StaticPopupDialogs["BANANALOOT_CONFIRM_RESET"].button2 = BananaLoot:L("UI_POPUP_CANCEL")
+    if BLPopupDialogs then
+        if BLPopupDialogs["BANANALOOT_CONFIRM_RESET"] then
+            BLPopupDialogs["BANANALOOT_CONFIRM_RESET"].text = BananaLoot:L("UI_POPUP_RESET_TEXT")
+            BLPopupDialogs["BANANALOOT_CONFIRM_RESET"].button1 = BananaLoot:L("UI_POPUP_YES")
+            BLPopupDialogs["BANANALOOT_CONFIRM_RESET"].button2 = BananaLoot:L("UI_POPUP_CANCEL")
         end
-        if StaticPopupDialogs["BANANALOOT_CONFIRM_WIPE"] then
-            StaticPopupDialogs["BANANALOOT_CONFIRM_WIPE"].text = BananaLoot:L("UI_POPUP_WIPE_TEXT")
-            StaticPopupDialogs["BANANALOOT_CONFIRM_WIPE"].button1 = BananaLoot:L("UI_POPUP_WIPE_YES")
-            StaticPopupDialogs["BANANALOOT_CONFIRM_WIPE"].button2 = BananaLoot:L("UI_POPUP_CANCEL")
+        if BLPopupDialogs["BANANALOOT_CONFIRM_WIPE"] then
+            BLPopupDialogs["BANANALOOT_CONFIRM_WIPE"].text = BananaLoot:L("UI_POPUP_WIPE_TEXT")
+            BLPopupDialogs["BANANALOOT_CONFIRM_WIPE"].button1 = BananaLoot:L("UI_POPUP_WIPE_YES")
+            BLPopupDialogs["BANANALOOT_CONFIRM_WIPE"].button2 = BananaLoot:L("UI_POPUP_CANCEL")
         end
     end
 

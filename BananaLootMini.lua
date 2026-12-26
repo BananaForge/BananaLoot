@@ -6,7 +6,7 @@
 --
 -- Lua 5.0: kein #-Operator, Events ueber this/arg1.
 
-local btn = CreateFrame("Button", "BananaLootMiniGLBtn", UIParent, "UIPanelButtonTemplate")
+local btn = BBCreateFrame("Button", "BananaLootMiniGLBtn", UIParent, "UIPanelButtonTemplate")
 btn:SetWidth(38)
 btn:SetHeight(22)
 btn:SetFrameStrata("MEDIUM")
@@ -18,7 +18,7 @@ btn:SetPoint("TOP", UIParent, "TOP", 0, -26)   -- Standard: oben in der Bildschi
 btn:Hide()
 
 local function CurrentIsMaster()
-    local ok, method = pcall(GetLootMethod)
+    local ok, method = pcall(BLGetLootMethod)
     return ok and method == "master"
 end
 
@@ -43,7 +43,7 @@ end)
 btn:SetScript("OnClick", function()
     BananaLoot:PlayClickSound()
     -- gleiche Logik wie der ML/GL-Button im SR-Fenster
-    local lm = getglobal("BananaLootLootMethodBtn")
+    local lm = BBGetGlobal("BananaLootLootMethodBtn")
     local fn = lm and lm:GetScript("OnClick")
     if fn then
         local keep = this
@@ -51,9 +51,9 @@ btn:SetScript("OnClick", function()
         fn()
         this = keep
     elseif CurrentIsMaster() then
-        SetLootMethod("group")
+        BLSetLootMethod("group")
     else
-        SetLootMethod("master", UnitName("player"))
+        BLSetLootMethod("master", UnitName("player"))
     end
     BananaLoot_UI:UpdateMiniGL()
 end)
@@ -83,7 +83,7 @@ function BananaLoot_UI:ToggleMiniGL()
 end
 
 -- Position und Sichtbarkeit erst nach dem Laden der SavedVariables anwenden.
-local ev = CreateFrame("Frame")
+local ev = BBCreateFrame("Frame")
 ev:RegisterEvent("PLAYER_LOGIN")
 ev:RegisterEvent("PARTY_LOOT_METHOD_CHANGED")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")

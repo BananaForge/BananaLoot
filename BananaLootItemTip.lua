@@ -81,7 +81,7 @@ function BananaLoot:ShowStaticTooltip(owner, itemID, anchor)
     if info.ilvl then
         GameTooltip:AddLine(string.format(self:L("TIP_ILVL"), info.ilvl), 1, 0.82, 0)
     end
-    local slotName = info.slot and SLOT_GLOBALS[info.slot] and getglobal(SLOT_GLOBALS[info.slot])
+    local slotName = info.slot and SLOT_GLOBALS[info.slot] and BBGetGlobal(SLOT_GLOBALS[info.slot])
     if slotName then GameTooltip:AddLine(slotName, 1, 1, 1) end
     local st = info.stats
     if st then

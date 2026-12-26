@@ -12,7 +12,7 @@
 -- aufgezeichnet wurden. Loot zaehlt immer (auch ausserhalb), wird aber nur
 -- einem Raid zugeordnet, wenn der Zeitstempel in dessen Zeitraum liegt.
 
-local optFrame = getglobal("BananaLootOptionsFrame")
+local optFrame = BBGetGlobal("BananaLootOptionsFrame")
 if not optFrame or not BananaLoot_UI.OptAddToTab then return end
 
 local PLAYER_ROWS = 80
@@ -140,12 +140,12 @@ overviewText:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 22, -222)
 overviewText:SetWidth(356)
 overviewText:SetJustifyH("LEFT")
 
-local dashScroll = CreateFrame("ScrollFrame", "BananaLootStatsScroll", optFrame, "UIPanelScrollFrameTemplate")
+local dashScroll = BBCreateFrame("ScrollFrame", "BananaLootStatsScroll", optFrame, "UIPanelScrollFrameTemplate")
 dashScroll:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 20, -268)
 dashScroll:SetWidth(340)
 dashScroll:SetHeight(190)
 
-local dashChild = CreateFrame("Frame", "BananaLootStatsScrollChild", dashScroll)
+local dashChild = BBCreateFrame("Frame", "BananaLootStatsScrollChild", dashScroll)
 dashChild:SetWidth(320)
 dashChild:SetHeight(1)
 dashScroll:SetScrollChild(dashChild)
@@ -158,12 +158,12 @@ dashText:SetJustifyH("LEFT")
 local playersLabel = optFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 playersLabel:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 22, -470)
 
-local playerScroll = CreateFrame("ScrollFrame", "BananaLootStatsPlayerScroll", optFrame, "UIPanelScrollFrameTemplate")
+local playerScroll = BBCreateFrame("ScrollFrame", "BananaLootStatsPlayerScroll", optFrame, "UIPanelScrollFrameTemplate")
 playerScroll:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 20, -492)
 playerScroll:SetWidth(145)
 playerScroll:SetHeight(160)
 
-local playerChild = CreateFrame("Frame", "BananaLootStatsPlayerChild", playerScroll)
+local playerChild = BBCreateFrame("Frame", "BananaLootStatsPlayerChild", playerScroll)
 playerChild:SetWidth(140)
 playerChild:SetHeight(1)
 playerScroll:SetScrollChild(playerChild)
@@ -206,7 +206,7 @@ local function ShowDetail(name)
 end
 
 for i = 1, PLAYER_ROWS do
-    local b = CreateFrame("Button", "BananaLootStatsPlayerRow" .. i, playerChild)
+    local b = BBCreateFrame("Button", "BananaLootStatsPlayerRow" .. i, playerChild)
     b:SetWidth(138)
     b:SetHeight(PLAYER_ROW_H)
     b:SetPoint("TOPLEFT", playerChild, "TOPLEFT", 0, -(i - 1) * PLAYER_ROW_H)

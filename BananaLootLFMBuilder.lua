@@ -465,7 +465,7 @@ end
 -- ============================================================
 -- 2) FENSTER
 -- ============================================================
-local F = CreateFrame("Frame", "BananaLootLFMBuilderFrame", UIParent)
+local F = BBCreateFrame("Frame", "BananaLootLFMBuilderFrame", UIParent)
 B.frame = F
 F:SetWidth(640)
 F:SetHeight(626)
@@ -486,13 +486,13 @@ F:SetFrameStrata("DIALOG")
 F:Hide()
 
 local function MakeButton(name, w, h)
-    local b = CreateFrame("Button", name, F, "UIPanelButtonTemplate")
+    local b = BBCreateFrame("Button", name, F, "UIPanelButtonTemplate")
     b:SetWidth(w)
     b:SetHeight(h)
     return b
 end
 
-F.close = CreateFrame("Button", "BananaLootLFMBuilderClose", F, "UIPanelCloseButton")
+F.close = BBCreateFrame("Button", "BananaLootLFMBuilderClose", F, "UIPanelCloseButton")
 F.close:SetPoint("TOPRIGHT", F, "TOPRIGHT", -4, -4)
 F.close:SetScript("OnClick", function() BananaLoot:PlayClickSound(); F:Hide() end)
 
@@ -513,7 +513,7 @@ F.nextBtn = MakeButton("BananaLootLFMBuilderNext", 26, 22)
 F.nextBtn:SetPoint("LEFT", F.raidName, "RIGHT", 8, 0)
 F.nextBtn:SetText(">")
 
-F.hrCheck = CreateFrame("CheckButton", "BananaLootLFMBuilderHRCheck", F, "UICheckButtonTemplate")
+F.hrCheck = BBCreateFrame("CheckButton", "BananaLootLFMBuilderHRCheck", F, "UICheckButtonTemplate")
 F.hrCheck:SetPoint("TOPLEFT", F, "TOPLEFT", 20, -80)
 F.hrCheck:SetScript("OnClick", function()
     B.withHR = F.hrCheck:GetChecked() and true or false
@@ -592,7 +592,7 @@ local function SaveUI()
 end
 
 local function MakeLine(name, w, maxLetters)
-    local e = CreateFrame("EditBox", name, F, "InputBoxTemplate")
+    local e = BBCreateFrame("EditBox", name, F, "InputBoxTemplate")
     e:SetWidth(w)
     e:SetHeight(20)
     e:SetAutoFocus(false)
@@ -657,7 +657,7 @@ F.preview:SetJustifyV("TOP")
 -- Wie das LFM-Textfeld im LFM-Fenster: InputBoxTemplate (mehrzeilig); dessen Rahmenstuecke werden
 -- ausgeblendet und durch einen eigenen Rahmen ersetzt (sonst bleibt eine freie Box ohne Template
 -- auf Zeilenhoehe zusammengedrueckt).
-F.edit = CreateFrame("EditBox", "BananaLootLFMBuilderEdit", F, "InputBoxTemplate")
+F.edit = BBCreateFrame("EditBox", "BananaLootLFMBuilderEdit", F, "InputBoxTemplate")
 F.edit:SetWidth(590)
 F.edit:SetHeight(64)
 F.edit:SetPoint("TOPLEFT", F, "TOPLEFT", 24, -480)
@@ -668,7 +668,7 @@ F.edit:SetFontObject(ChatFontSmall)
 do
     local parts = { "Left", "Middle", "Right" }
     for i = 1, table.getn(parts) do
-        local tex = getglobal("BananaLootLFMBuilderEdit" .. parts[i])
+        local tex = BBGetGlobal("BananaLootLFMBuilderEdit" .. parts[i])
         if tex then tex:Hide() end
     end
 end
@@ -866,11 +866,11 @@ end
 -- Das mehrzeilige LFM-Textfeld nutzt die einzeilige InputBoxTemplate: deren Rahmenstuecke (links/
 -- mitte/rechts) sitzen mittig im hohen Feld und zeigen eine stoerende Linie quer durch den Text.
 -- Entfernen und durch einen eigenen Rahmen ersetzen.
-local lfmEdit = getglobal("BananaLootLFMEditBox")
+local lfmEdit = BBGetGlobal("BananaLootLFMEditBox")
 if lfmEdit then
     local parts = { "Left", "Middle", "Right" }
     for i = 1, table.getn(parts) do
-        local tex = getglobal("BananaLootLFMEditBox" .. parts[i])
+        local tex = BBGetGlobal("BananaLootLFMEditBox" .. parts[i])
         if tex then tex:Hide() end
     end
     lfmEdit:SetBackdrop({
@@ -884,9 +884,9 @@ if lfmEdit then
 end
 
 -- Button im LFM-Fenster (oben rechts neben "LFM-Text:")
-local lfmFrame = getglobal("BananaLootLFMFrame")
+local lfmFrame = BBGetGlobal("BananaLootLFMFrame")
 if lfmFrame then
-    local b = CreateFrame("Button", "BananaLootLFMBuilderOpenBtn", lfmFrame, "UIPanelButtonTemplate")
+    local b = BBCreateFrame("Button", "BananaLootLFMBuilderOpenBtn", lfmFrame, "UIPanelButtonTemplate")
     b:SetWidth(190)
     b:SetHeight(22)
     b:SetPoint("TOPRIGHT", lfmFrame, "TOPRIGHT", -38, -42)

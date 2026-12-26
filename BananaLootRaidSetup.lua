@@ -359,7 +359,7 @@ local PANEL_BACKDROP = {
 }
 
 local function MakeButton(name, parent, w, h, text)
-    local b = CreateFrame("Button", name, parent, "UIPanelButtonTemplate")
+    local b = BBCreateFrame("Button", name, parent, "UIPanelButtonTemplate")
     b:SetWidth(w)
     b:SetHeight(h)
     if text then b:SetText(text) end
@@ -367,7 +367,7 @@ local function MakeButton(name, parent, w, h, text)
 end
 
 local function MakeWindow(name, w, h)
-    local f = CreateFrame("Frame", name, UIParent)
+    local f = BBCreateFrame("Frame", name, UIParent)
     f:SetWidth(w)
     f:SetHeight(h)
     f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -380,7 +380,7 @@ local function MakeWindow(name, w, h)
     f:SetScript("OnDragStop", function() this:StopMovingOrSizing() end)
     f:SetFrameStrata("DIALOG")
     f:Hide()
-    local close = CreateFrame("Button", name .. "Close", f, "UIPanelCloseButton")
+    local close = BBCreateFrame("Button", name .. "Close", f, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -4, -4)
     close:SetScript("OnClick", function()
         BananaLoot:PlayClickSound()
@@ -463,12 +463,12 @@ function S.OnRaidPicked(key)
     local tpl = BananaLoot:GetRaidTemplate(key)
     if tpl and (CountSet(tpl.hr) + CountSet(tpl.rr) + CountSet(tpl.br)) > 0 then
         S.pendingKey = key
-        local d = StaticPopupDialogs["BANANALOOT_SETUP_TEMPLATE"]
+        local d = BLPopupDialogs["BANANALOOT_SETUP_TEMPLATE"]
         d.text = string.format(BananaLoot:L("SETUP_TEMPLATE_ASK"),
             BananaLoot:GetSetupRaidName(key), CountSet(tpl.hr), CountSet(tpl.br), CountSet(tpl.rr))
         d.button1 = BananaLoot:L("SETUP_TEMPLATE_YES")
         d.button2 = BananaLoot:L("SETUP_TEMPLATE_NO")
-        StaticPopup_Show("BANANALOOT_SETUP_TEMPLATE")
+        BLPopupShow("BANANALOOT_SETUP_TEMPLATE")
     else
         S.BeginPrepare(key, nil, nil)
     end
@@ -511,7 +511,7 @@ function S.BeginPrepare(key, tpl, entry)
     S.Open()
 end
 
-StaticPopupDialogs["BANANALOOT_SETUP_TEMPLATE"] = {
+BLPopupDialogs["BANANALOOT_SETUP_TEMPLATE"] = {
     text = "",
     button1 = "",
     button2 = "",
@@ -557,7 +557,7 @@ end
 -- Raid-Name (nur beim Vorbereiten), rechts neben den drei Tabs
 F.nameLabel = F:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 F.nameLabel:SetPoint("TOPLEFT", F, "TOPLEFT", 574, -66)
-F.nameBox = CreateFrame("EditBox", "BananaLootRaidSetupName", F, "InputBoxTemplate")
+F.nameBox = BBCreateFrame("EditBox", "BananaLootRaidSetupName", F, "InputBoxTemplate")
 F.nameBox:SetWidth(130)
 F.nameBox:SetHeight(22)
 F.nameBox:SetPoint("LEFT", F.nameLabel, "RIGHT", 12, 0)
@@ -571,7 +571,7 @@ F.nameBox:SetScript("OnTextChanged", function()
 end)
 
 -- Linke Spalte: Bosse
-F.left = CreateFrame("Frame", "BananaLootRaidSetupBosses", F)
+F.left = BBCreateFrame("Frame", "BananaLootRaidSetupBosses", F)
 F.left:SetWidth(200)
 F.left:SetHeight(NUM_BOSS_ROWS * BOSS_ROW_H + 12)
 F.left:SetPoint("TOPLEFT", F, "TOPLEFT", 20, -96)
@@ -585,7 +585,7 @@ F.leftHint:SetJustifyH("LEFT")
 F.leftHint:SetJustifyV("TOP")
 
 for i = 1, NUM_BOSS_ROWS do
-    local r = CreateFrame("Button", "BananaLootRaidSetupBoss" .. i, F.left)
+    local r = BBCreateFrame("Button", "BananaLootRaidSetupBoss" .. i, F.left)
     r:SetWidth(186)
     r:SetHeight(BOSS_ROW_H)
     r:SetPoint("TOPLEFT", F.left, "TOPLEFT", 7, -6 - (i - 1) * BOSS_ROW_H)
@@ -612,7 +612,7 @@ end
 F.searchLabel = F:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 F.searchLabel:SetPoint("TOPLEFT", F, "TOPLEFT", 240, -102)
 
-F.searchBox = CreateFrame("EditBox", "BananaLootRaidSetupSearch", F, "InputBoxTemplate")
+F.searchBox = BBCreateFrame("EditBox", "BananaLootRaidSetupSearch", F, "InputBoxTemplate")
 F.searchBox:SetWidth(190)
 F.searchBox:SetHeight(20)
 F.searchBox:SetPoint("LEFT", F.searchLabel, "RIGHT", 12, 0)
@@ -660,13 +660,13 @@ for q = 1, 5 do
     S.qualBtns[q] = b
 end
 
-F.list = CreateFrame("Frame", "BananaLootRaidSetupList", F)
+F.list = BBCreateFrame("Frame", "BananaLootRaidSetupList", F)
 F.list:SetWidth(500)
 F.list:SetHeight(NUM_ROWS * ROW_H)
 F.list:SetPoint("TOPLEFT", F, "TOPLEFT", 234, -156)
 F.list:EnableMouseWheel(true)
 
-F.slider = CreateFrame("Slider", "BananaLootRaidSetupSlider", F, "UIPanelScrollBarTemplate")
+F.slider = BLCreateSlider("BananaLootRaidSetupSlider", F)
 F.slider:SetPoint("TOPLEFT", F.list, "TOPRIGHT", 6, -16)
 F.slider:SetPoint("BOTTOMLEFT", F.list, "BOTTOMRIGHT", 6, 16)
 -- WICHTIG: den eigenen OnValueChanged-Handler VOR SetMinMaxValues/SetValue setzen. Die Vorlage
@@ -680,8 +680,8 @@ end)
 F.slider:SetMinMaxValues(0, 0)
 F.slider:SetValueStep(1)
 F.slider:SetValue(0)
-local upBtn = getglobal("BananaLootRaidSetupSliderScrollUpButton")
-local downBtn = getglobal("BananaLootRaidSetupSliderScrollDownButton")
+local upBtn = BBGetGlobal("BananaLootRaidSetupSliderScrollUpButton")
+local downBtn = BBGetGlobal("BananaLootRaidSetupSliderScrollDownButton")
 if upBtn then
     upBtn:SetScript("OnClick", function() F.slider:SetValue(F.slider:GetValue() - 1) end)
 end
@@ -699,13 +699,13 @@ end
 
 -- Reihen der Item-Liste
 local function CreateRow(i)
-    local r = CreateFrame("Button", "BananaLootRaidSetupRow" .. i, F.list)
+    local r = BBCreateFrame("Button", "BananaLootRaidSetupRow" .. i, F.list)
     r:SetWidth(500)
     r:SetHeight(ROW_H)
     r:SetPoint("TOPLEFT", F.list, "TOPLEFT", 0, -(i - 1) * ROW_H)
     r:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
 
-    r.check = CreateFrame("CheckButton", "BananaLootRaidSetupRow" .. i .. "Check", r, "UICheckButtonTemplate")
+    r.check = BBCreateFrame("CheckButton", "BananaLootRaidSetupRow" .. i .. "Check", r, "UICheckButtonTemplate")
     r.check:SetWidth(24)
     r.check:SetHeight(24)
     r.check:SetPoint("LEFT", r, "LEFT", 2, 0)
@@ -746,7 +746,7 @@ end
 for i = 1, NUM_ROWS do S.rows[i] = CreateRow(i) end
 
 -- SR-Seite
-F.srPane = CreateFrame("Frame", "BananaLootRaidSetupSR", F)
+F.srPane = BBCreateFrame("Frame", "BananaLootRaidSetupSR", F)
 F.srPane:SetWidth(740)
 F.srPane:SetHeight(360)
 F.srPane:SetPoint("TOPLEFT", F, "TOPLEFT", 20, -100)
@@ -769,15 +769,15 @@ F.srOpenBtn = MakeButton("BananaLootRaidSetupSROpen", F.srPane, 240, 28)
 F.srOpenBtn:SetPoint("TOPLEFT", F.srPane, "TOPLEFT", 270, -76)
 F.srOpenBtn:SetScript("OnClick", function()
     BananaLoot:PlayClickSound()
-    local sr = getglobal("BananaLootSRFrame")
+    local sr = BBGetGlobal("BananaLootSRFrame")
     if sr and not sr:IsShown() then sr:Show() end
 end)
 
 -- Uebersicht aller Listen (HR / SR mit Spielern / Raid-Roll / Bankreserve), scrollbar
-F.ovScroll = CreateFrame("ScrollFrame", "BananaLootRaidSetupOverviewScroll", F.srPane, "UIPanelScrollFrameTemplate")
+F.ovScroll = BBCreateFrame("ScrollFrame", "BananaLootRaidSetupOverviewScroll", F.srPane, "UIPanelScrollFrameTemplate")
 F.ovScroll:SetPoint("TOPLEFT", F.srPane, "TOPLEFT", 16, -136)
 F.ovScroll:SetPoint("BOTTOMRIGHT", F.srPane, "BOTTOMRIGHT", -34, 12)
-F.ovChild = CreateFrame("Frame", "BananaLootRaidSetupOverviewChild", F.ovScroll)
+F.ovChild = BBCreateFrame("Frame", "BananaLootRaidSetupOverviewChild", F.ovScroll)
 F.ovChild:SetWidth(676)
 F.ovChild:SetHeight(1)
 F.ovScroll:SetScrollChild(F.ovChild)
@@ -1390,7 +1390,7 @@ PF.empty:SetWidth(460)
 PF.more = PF:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 PF.more:SetPoint("BOTTOM", PF, "BOTTOM", 0, 62)
 
-PF.list = CreateFrame("Frame", "BananaLootRaidPickerList", PF)
+PF.list = BBCreateFrame("Frame", "BananaLootRaidPickerList", PF)
 PF.list:SetWidth(740)
 PF.list:SetHeight(PROWS * PROW_H)
 PF.list:SetPoint("TOPLEFT", PF, "TOPLEFT", 20, -62)
@@ -1401,7 +1401,7 @@ PF.list:SetScript("OnMouseWheel", function()
 end)
 
 for i = 1, PROWS do
-    local r = CreateFrame("Button", "BananaLootRaidPickerRow" .. i, PF.list)
+    local r = BBCreateFrame("Button", "BananaLootRaidPickerRow" .. i, PF.list)
     r:SetWidth(740)
     r:SetHeight(PROW_H - 2)
     r:SetPoint("TOPLEFT", PF.list, "TOPLEFT", 0, -(i - 1) * PROW_H)
@@ -1476,16 +1476,16 @@ for i = 1, PROWS do
         if not e then return end
         BananaLoot:PlayClickSound()
         P.pendingDelete = e.id
-        local d = StaticPopupDialogs["BANANALOOT_DELETE_PREPARED"]
+        local d = BLPopupDialogs["BANANALOOT_DELETE_PREPARED"]
         d.text = string.format(BananaLoot:L("SETUP_DELETE_ASK"), e.name or "?")
         d.button1 = BananaLoot:L("UI_POPUP_YES")
         d.button2 = BananaLoot:L("UI_POPUP_CANCEL")
-        StaticPopup_Show("BANANALOOT_DELETE_PREPARED")
+        BLPopupShow("BANANALOOT_DELETE_PREPARED")
     end)
     P.rows[i] = r
 end
 
-StaticPopupDialogs["BANANALOOT_DELETE_PREPARED"] = {
+BLPopupDialogs["BANANALOOT_DELETE_PREPARED"] = {
     text = "",
     button1 = "",
     button2 = "",
@@ -1523,26 +1523,26 @@ PF.joinBtn = MakeButton("BananaLootRaidPickerJoin", PF, 110, 26)
 PF.joinBtn:SetPoint("LEFT", PF.quickBtn, "RIGHT", 8, 0)
 PF.joinBtn:SetScript("OnClick", function()
     BananaLoot:PlayClickSound()
-    local d = StaticPopupDialogs["BANANALOOT_JOIN_CODE"]
+    local d = BLPopupDialogs["BANANALOOT_JOIN_CODE"]
     d.text = BananaLoot:L("SETUP_JOIN_ASK")
     d.button1 = BananaLoot:L("UI_POPUP_YES")
     d.button2 = BananaLoot:L("UI_POPUP_CANCEL")
-    StaticPopup_Show("BANANALOOT_JOIN_CODE")
+    BLPopupShow("BANANALOOT_JOIN_CODE")
 end)
 
 -- Raid-Code eingeben (Stellvertreter laedt den Raid vom Loot-Master)
-StaticPopupDialogs["BANANALOOT_JOIN_CODE"] = {
+BLPopupDialogs["BANANALOOT_JOIN_CODE"] = {
     text = "",
     button1 = "",
     button2 = "",
     hasEditBox = 1,
     maxLetters = 16,
     OnAccept = function()
-        local box = getglobal(this:GetParent():GetName() .. "EditBox")
+        local box = BBGetGlobal(this:GetParent():GetName() .. "EditBox")
         if box and BananaLoot.JoinRaidCode then BananaLoot:JoinRaidCode(box:GetText()) end
     end,
     EditBoxOnEnterPressed = function()
-        local box = getglobal(this:GetParent():GetName() .. "EditBox")
+        local box = BBGetGlobal(this:GetParent():GetName() .. "EditBox")
         if box and BananaLoot.JoinRaidCode then BananaLoot:JoinRaidCode(box:GetText()) end
         this:GetParent():Hide()
     end,
@@ -1680,9 +1680,9 @@ end
 
 -- Die Ueberschrift im Hauptfenster (Raid-Name) ist anklickbar und oeffnet die
 -- Liste der vorbereiteten Raids.
-local srMain = getglobal("BananaLootSRFrame")
+local srMain = BBGetGlobal("BananaLootSRFrame")
 if srMain then
-    local headBtn = CreateFrame("Button", "BananaLootSRHeadlineBtn", srMain)
+    local headBtn = BBCreateFrame("Button", "BananaLootSRHeadlineBtn", srMain)
     headBtn:SetWidth(300)
     headBtn:SetHeight(26)
     headBtn:SetPoint("TOP", srMain, "TOP", 0, -58)

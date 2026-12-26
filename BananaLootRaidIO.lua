@@ -290,7 +290,7 @@ function BananaLoot:ParseRaidExport(text)
     if not text or text == "" then return nil, "empty" end
     local parts, total = {}, nil
     local found = 0
-    for k, n, chunk in string.gfind(text, "BLX/(%d+)/(%d+)/([^%s]+)") do
+    for k, n, chunk in BBgfind(text, "BLX/(%d+)/(%d+)/([^%s]+)") do
         k, n = tonumber(k), tonumber(n)
         if k and n and n > 0 and k >= 1 and k <= n then
             if total and total ~= n then return nil, "format" end
@@ -473,10 +473,10 @@ local function ImportClicked()
         ask = string.format(BananaLoot:L("IO_CONFIRM_REPLACE"), data.name, data.players, data.srItems,
             StampText(data.stamp), StampText(entry.stamp))
     end
-    StaticPopupDialogs["BANANALOOT_RAIDIO_IMPORT"].text = "%s"
-    StaticPopupDialogs["BANANALOOT_RAIDIO_IMPORT"].button1 = BananaLoot:L("UI_POPUP_YES")
-    StaticPopupDialogs["BANANALOOT_RAIDIO_IMPORT"].button2 = BananaLoot:L("UI_POPUP_CANCEL")
-    StaticPopup_Show("BANANALOOT_RAIDIO_IMPORT", ask)
+    BLPopupDialogs["BANANALOOT_RAIDIO_IMPORT"].text = "%s"
+    BLPopupDialogs["BANANALOOT_RAIDIO_IMPORT"].button1 = BananaLoot:L("UI_POPUP_YES")
+    BLPopupDialogs["BANANALOOT_RAIDIO_IMPORT"].button2 = BananaLoot:L("UI_POPUP_CANCEL")
+    BLPopupShow("BANANALOOT_RAIDIO_IMPORT", ask)
 end
 
 function IO.DoImport()
@@ -500,7 +500,7 @@ function IO.DoImport()
     end
 end
 
-StaticPopupDialogs["BANANALOOT_RAIDIO_IMPORT"] = {
+BLPopupDialogs["BANANALOOT_RAIDIO_IMPORT"] = {
     text = "%s",
     button1 = "Ja",
     button2 = "Abbrechen",
@@ -512,7 +512,7 @@ StaticPopupDialogs["BANANALOOT_RAIDIO_IMPORT"] = {
 }
 
 local function Build()
-    F = CreateFrame("Frame", "BananaLootRaidIOFrame", UIParent)
+    F = BBCreateFrame("Frame", "BananaLootRaidIOFrame", UIParent)
     F:SetWidth(520)
     F:SetHeight(360)
     F:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -534,16 +534,16 @@ local function Build()
     F.title = F:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     F.title:SetPoint("TOP", F, "TOP", 0, -16)
 
-    local close = CreateFrame("Button", "BananaLootRaidIOClose", F, "UIPanelCloseButton")
+    local close = BBCreateFrame("Button", "BananaLootRaidIOClose", F, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", F, "TOPRIGHT", -4, -4)
     close:SetScript("OnClick", function() BananaLoot:PlayClickSound() F:Hide() end)
 
-    F.prev = CreateFrame("Button", "BananaLootRaidIOPrev", F, "UIPanelButtonTemplate")
+    F.prev = BBCreateFrame("Button", "BananaLootRaidIOPrev", F, "UIPanelButtonTemplate")
     F.prev:SetWidth(26) F.prev:SetHeight(22)
     F.prev:SetPoint("TOPLEFT", F, "TOPLEFT", 20, -46)
     F.prev:SetText("<")
     F.prev:SetScript("OnClick", function() BananaLoot:PlayClickSound() Cycle(-1) end)
-    F.next = CreateFrame("Button", "BananaLootRaidIONext", F, "UIPanelButtonTemplate")
+    F.next = BBCreateFrame("Button", "BananaLootRaidIONext", F, "UIPanelButtonTemplate")
     F.next:SetWidth(26) F.next:SetHeight(22)
     F.next:SetPoint("LEFT", F.prev, "RIGHT", 2, 0)
     F.next:SetText(">")
@@ -552,15 +552,15 @@ local function Build()
     F.raidLabel:SetPoint("LEFT", F.next, "RIGHT", 10, 0)
     F.raidLabel:SetJustifyH("LEFT")
 
-    F.refresh = CreateFrame("Button", "BananaLootRaidIORefresh", F, "UIPanelButtonTemplate")
+    F.refresh = BBCreateFrame("Button", "BananaLootRaidIORefresh", F, "UIPanelButtonTemplate")
     F.refresh:SetWidth(120) F.refresh:SetHeight(22)
     F.refresh:SetPoint("TOPRIGHT", F, "TOPRIGHT", -40, -46)
     F.refresh:SetScript("OnClick", function() BananaLoot:PlayClickSound() ExportCurrent() end)
 
-    local scroll = CreateFrame("ScrollFrame", "BananaLootRaidIOScroll", F, "UIPanelScrollFrameTemplate")
+    local scroll = BBCreateFrame("ScrollFrame", "BananaLootRaidIOScroll", F, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", F, "TOPLEFT", 20, -78)
     scroll:SetPoint("BOTTOMRIGHT", F, "BOTTOMRIGHT", -34, 96)
-    F.editBox = CreateFrame("EditBox", "BananaLootRaidIOEditBox", scroll)
+    F.editBox = BBCreateFrame("EditBox", "BananaLootRaidIOEditBox", scroll)
     F.editBox:SetMultiLine(true)
     F.editBox:SetFontObject(ChatFontNormal)
     F.editBox:SetWidth(460)
@@ -577,11 +577,11 @@ local function Build()
     F.hint:SetWidth(480)
     F.hint:SetJustifyH("LEFT")
 
-    F.importBtn = CreateFrame("Button", "BananaLootRaidIOImport", F, "UIPanelButtonTemplate")
+    F.importBtn = BBCreateFrame("Button", "BananaLootRaidIOImport", F, "UIPanelButtonTemplate")
     F.importBtn:SetWidth(140) F.importBtn:SetHeight(24)
     F.importBtn:SetPoint("BOTTOM", F, "BOTTOM", -75, 14)
     F.importBtn:SetScript("OnClick", function() BananaLoot:PlayClickSound() ImportClicked() end)
-    F.closeBtn = CreateFrame("Button", "BananaLootRaidIOCloseBtn", F, "UIPanelButtonTemplate")
+    F.closeBtn = BBCreateFrame("Button", "BananaLootRaidIOCloseBtn", F, "UIPanelButtonTemplate")
     F.closeBtn:SetWidth(140) F.closeBtn:SetHeight(24)
     F.closeBtn:SetPoint("LEFT", F.importBtn, "RIGHT", 10, 0)
     F.closeBtn:SetScript("OnClick", function() BananaLoot:PlayClickSound() F:Hide() end)

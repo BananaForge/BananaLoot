@@ -5,7 +5,7 @@
 -- Vanilla 1.12 kompatibel (Lua 5.0 -> KEIN "#" Operator, KEIN string.gmatch!)
 
 BananaLoot = {}
-BananaLoot.VERSION = "3.80"
+BananaLoot.VERSION = "3.81"
 BananaLoot.DB_VERSION = 1 -- bei künftigen Strukturänderungen an BananaLoot_DB erhöhen und Migration in MigrateDB() ergänzen
 
 -- ============================================================
@@ -2202,7 +2202,7 @@ end
 function BananaLoot:PlayEventSound(soundName, specificEnabled)
     if not self:GetSoundEnabled() then return end
     if not specificEnabled then return end
-    pcall(function() PlaySound(soundName) end)
+    pcall(function() BLPlaySound(soundName) end)
 end
 
 -- Einheitlicher Klick-Sound für UI-Buttons (eigener globaler Schalter,
@@ -2211,7 +2211,7 @@ end
 function BananaLoot:PlayClickSound()
     if not self:GetSoundEnabled() then return end
     if not self:GetSoundButtonClicksEnabled() then return end
-    pcall(function() PlaySound("igMainMenuOptionCheckBoxOn") end)
+    pcall(function() BLPlaySound("igMainMenuOptionCheckBoxOn") end)
 end
 
 -- ============================================================
@@ -2220,7 +2220,7 @@ end
 BananaLoot.reservations = {}       -- [itemID] = { link, name, players={}, order={} }
 BananaLoot.playerReservedItems = {} -- [name] = { itemID1, itemID2, ... } (chronologisch, älteste zuerst; Anzahl begrenzt durch GetMaxSRCount)
 BananaLoot.knownLootItems = {}     -- [itemID] = link (aktuell im Loot-Fenster sichtbar, auch ohne SR)
-BananaLoot.knownLootIcons = {}     -- [itemID] = Icon-Pfad aus GetLootSlotInfo (bleibt auch nach Schließen des Loot-Fensters erhalten, im Gegensatz zu knownLootItems wird hier nichts überschrieben)
+BananaLoot.knownLootIcons = {}     -- [itemID] = Icon-Pfad aus BLLootSlotInfo (bleibt auch nach Schließen des Loot-Fensters erhalten, im Gegensatz zu knownLootItems wird hier nichts überschrieben)
 BananaLoot.lootCounts = {}         -- [itemID] = Anzahl noch offener Kopien im aktuellen Loot-Fenster (Mehrfachdrops)
 BananaLoot.lastWhisperTime = {}    -- [name] = GetTime() der letzten verarbeiteten Whisper-Anfrage (Spam-Schutz)
 BananaLoot.itemQualityHints = {}   -- [itemID] = Qualitätsstufe (0-6), z.B. aus raidres.top-Import (liefert nie einen Namen, aber die Qualität) -- für Rarity-Farbe der "Item #ID"-Platzhalteranzeige, solange der echte Name noch nicht bekannt ist
@@ -2545,7 +2545,7 @@ function BananaLoot:IsNameInGroup(name)
     local lname = string.lower(name)
     if string.lower(UnitName("player") or "") == lname then return true end
     for i = 1, GetNumRaidMembers() do
-        local n = GetRaidRosterInfo(i)
+        local n = BLRaidRoster(i)
         if n and string.lower(n) == lname then return true end
     end
     for i = 1, GetNumPartyMembers() do
@@ -2851,7 +2851,7 @@ end
 -- 3) WHISPER-COMMANDS
 -- ============================================================
 local function SendWhisperReply(target, msg)
-    SendChatMessage(msg, "WHISPER", nil, target)
+    BLSendChat(msg, "WHISPER", nil, target)
 end
 
 local function ExtractLinkFromMessage(msg)
@@ -3121,7 +3121,7 @@ end
 -- unten) -- ein eigenes Anzeigefenster ist ein späterer Schritt.
 --
 -- WICHTIG: Vanilla 1.12 kennt kein RegisterAddonMessagePrefix (das kam
--- erst in späteren Client-Versionen) -- SendAddonMessage/CHAT_MSG_ADDON
+-- erst in späteren Client-Versionen) -- BLSendAddon/CHAT_MSG_ADDON
 -- funktionieren hier ohne Registrierung, der Prefix wird beim Empfang
 -- manuell verglichen.
 --
@@ -3149,12 +3149,12 @@ local function SendRollSyncMessage(text)
         return
     end
     if not BananaLoot:GetRollSyncEnabled() then return end
-    -- Nur sinnvoll in Gruppe/Raid -- SendAddonMessage kennt "SAY" nicht
+    -- Nur sinnvoll in Gruppe/Raid -- BLSendAddon kennt "SAY" nicht
     -- als gültigen Kanal, und alleine gibt es ohnehin niemanden, der
     -- mitliest.
     if GetNumRaidMembers() == 0 and GetNumPartyMembers() == 0 then return end
     local channel = GetNumRaidMembers() > 0 and "RAID" or "PARTY"
-    pcall(function() SendAddonMessage(ROLL_SYNC_PREFIX, text, channel) end)
+    pcall(function() BLSendAddon(ROLL_SYNC_PREFIX, text, channel) end)
 end
 
 local function BroadcastRollStart(itemID, duration, mode)
@@ -3200,7 +3200,7 @@ local function SendAwardOrTradeMessage(text)
     if not (BananaLoot:GetRollSyncEnabled() or BananaLoot:GetTradeTrackingEnabled()) then return end
     if GetNumRaidMembers() == 0 and GetNumPartyMembers() == 0 then return end
     local channel = GetNumRaidMembers() > 0 and "RAID" or "PARTY"
-    pcall(function() SendAddonMessage(ROLL_SYNC_PREFIX, text, channel) end)
+    pcall(function() BLSendAddon(ROLL_SYNC_PREFIX, text, channel) end)
 end
 
 local function BroadcastAward(itemID, winnerName, poolCode)
@@ -3454,11 +3454,11 @@ function BananaLoot:StartRoll(itemID, maxDuration, forceOpen, providedLink)
             local stack = self:GetStack(n, itemID)
             names = names .. n .. (stack > 0 and ("(+" .. (stack * self:GetBonusPerStack()) .. ")") or "") .. " "
         end
-        SendChatMessage(string.format(self:L("ROLL_ANNOUNCE_SR"), announceLink, names, howTo), channel)
+        BLSendChat(string.format(self:L("ROLL_ANNOUNCE_SR"), announceLink, names, howTo), channel)
     elseif forceOpen then
-        SendChatMessage(string.format(self:L("ROLL_ANNOUNCE_ARF"), announceLink, howTo), channel)
+        BLSendChat(string.format(self:L("ROLL_ANNOUNCE_ARF"), announceLink, howTo), channel)
     else
-        SendChatMessage(string.format(self:L("ROLL_ANNOUNCE_OPEN"), announceLink, howTo), channel)
+        BLSendChat(string.format(self:L("ROLL_ANNOUNCE_OPEN"), announceLink, howTo), channel)
     end
 
     self:PlayEventSound("RaidWarning", self:GetSoundRollStartedEnabled())
@@ -3649,7 +3649,7 @@ function BananaLoot:ResolveActiveRoll()
         end
         ar.restrictTo = newEligible
         ar.startTime = GetTime()
-        SendChatMessage(string.format(self:L("ROLL_TIE"), poolLabel, tieScore, names), self:GetAnnounceChannel())
+        BLSendChat(string.format(self:L("ROLL_TIE"), poolLabel, tieScore, names), self:GetAnnounceChannel())
         BroadcastRollTie(ar.itemID, namesSync)
         self:TestHook("OnTie", ar)
         if BananaLoot_UI and BananaLoot_UI.Refresh then BananaLoot_UI:Refresh() end
@@ -3718,7 +3718,7 @@ function BananaLoot:ResolveActiveRoll()
             DEFAULT_CHAT_FRAME:AddMessage(rrMsg)
             local rrShort = string.format(self:L("RR_ROLL_INFO"), winnerNames, ar.rrWinnerRR, partsShort)
             if string.len(rrShort) > 255 then rrShort = string.sub(rrShort, 1, 252) .. "..." end
-            SendChatMessage(rrShort, self:GetAnnounceChannel())
+            BLSendChat(rrShort, self:GetAnnounceChannel())
         end
     end
 
@@ -3729,7 +3729,7 @@ function BananaLoot:ResolveActiveRoll()
         local w = ar.confirmedWinners[1]
         if w then
             DEFAULT_CHAT_FRAME:AddMessage(string.format(self:L("ROLL_WINNER_CHAT"), poolLabel, ar.link, w.name, w.roll, w.score))
-            SendChatMessage(string.format(self:L("ROLL_WINNER_ANNOUNCE"), w.name, ar.link, poolLabel), self:GetAnnounceChannel())
+            BLSendChat(string.format(self:L("ROLL_WINNER_ANNOUNCE"), w.name, ar.link, poolLabel), self:GetAnnounceChannel())
             BroadcastRollWinner(ar.itemID, w.name, w.score, w.roll, poolCode)
         end
     else
@@ -3755,7 +3755,7 @@ function BananaLoot:ResolveActiveRoll()
         if string.len(winnersMsg) > 255 then
             winnersMsg = string.sub(winnersMsg, 1, 252) .. "..."
         end
-        SendChatMessage(winnersMsg, self:GetAnnounceChannel())
+        BLSendChat(winnersMsg, self:GetAnnounceChannel())
         local top = ar.confirmedWinners[1]
         BroadcastRollWinner(ar.itemID, namesSync, top.score, top.roll, poolCode)
     end
@@ -3904,7 +3904,7 @@ function BananaLoot:AwardItem(itemID, winnerName, poolOverride, poolCodeOverride
         else
             self.autoRunning = false
             DEFAULT_CHAT_FRAME:AddMessage(self:L("AUTO_PAUSED"))
-            pcall(function() PlaySound("RaidWarning") end)
+            pcall(function() BLPlaySound("RaidWarning") end)
         end
     end
 end
@@ -3992,7 +3992,7 @@ function BananaLoot:AwardDisenchant(itemID)
     local link = (res and res.link) or self.knownLootItems[itemID] or ("Item " .. itemID)
     self:AwardItem(itemID, de, self:L("POOL_DISENCHANT"), "disenchant")
     pcall(function()
-        SendChatMessage(string.format(self:L("DE_ANNOUNCE"), link, de), self:GetAnnounceChannel())
+        BLSendChat(string.format(self:L("DE_ANNOUNCE"), link, de), self:GetAnnounceChannel())
     end)
 end
 
@@ -4022,7 +4022,7 @@ end
 -- echter /roll der Spieler statt -- die Auswahl passiert vollständig lokal,
 -- nur das Ergebnis wird im Raid-/Gruppenchat angesagt.
 -- Kandidaten fuer einen Raidroll: Spieler, die im Raid/der Gruppe sind UND
--- per Masterloot Items erhalten koennen (GetMasterLootCandidate). So bleibt
+-- per Masterloot Items erhalten koennen (BLMasterCandidate). So bleibt
 -- kein Item bei einem unerreichbaren Gewinner liegen. Kann die Kandidatenliste
 -- nicht gelesen werden, wird auf den Raid-Roster zurueckgefallen.
 function BananaLoot:GetRaidRollCandidates()
@@ -4035,9 +4035,9 @@ function BananaLoot:GetRaidRollCandidates()
         for i = 1, 40 do
             local ok, name
             if useSlotArg then
-                ok, name = pcall(GetMasterLootCandidate, 1, i)
+                ok, name = pcall(BLMasterCandidate, 1, i)
             else
-                ok, name = pcall(GetMasterLootCandidate, i)
+                ok, name = pcall(BLMasterCandidate, i)
             end
             if ok and name and not seen[name] then
                 seen[name] = true
@@ -4069,7 +4069,7 @@ function BananaLoot:DoRaidRoll(itemID)
 
     local winner = names[math.random(1, table.getn(names))]
 
-    SendChatMessage(string.format(self:L("RAID_ROLL_ANNOUNCE"), link, winner), self:GetAnnounceChannel())
+    BLSendChat(string.format(self:L("RAID_ROLL_ANNOUNCE"), link, winner), self:GetAnnounceChannel())
 
     self:AwardItem(itemID, winner, self:L("POOL_RAIDROLL"), "raidroll")
     return true, winner
@@ -4106,7 +4106,7 @@ function BananaLoot:AwardRaidRollItem(itemID, link, usedSlots, quiet)
 
     if not quiet then
         pcall(function()
-            SendChatMessage(string.format(self:L("RAID_ROLL_ANNOUNCE"), link, winner), self:GetAnnounceChannel())
+            BLSendChat(string.format(self:L("RAID_ROLL_ANNOUNCE"), link, winner), self:GetAnnounceChannel())
         end)
     end
     self:LogAward(link, winner, self:L("POOL_RAIDROLL"))
@@ -4158,11 +4158,11 @@ function BananaLoot:ScanLootWindow()
         if link then
             local id = GetItemIDFromLink(link)
             if id then
-                -- GetLootSlotInfo liefert den Icon-Pfad direkt aus dem
+                -- BLLootSlotInfo liefert den Icon-Pfad direkt aus dem
                 -- Loot-Fenster-Datenpaket -- eine andere Quelle als
                 -- GetItemInfo/GetItemIcon, die auf manchen Servern nur
                 -- eine für den Client nutzlose numerische ID liefern.
-                local lootIcon, _, _, lootQuality = GetLootSlotInfo(slot)
+                local lootIcon, _, _, lootQuality = BLLootSlotInfo(slot)
                 table.insert(items, { itemID = id, link = link, icon = lootIcon, quality = lootQuality })
             end
         end
@@ -4172,7 +4172,7 @@ end
 
 local function IsPlayerMasterLooter()
     if BananaLoot.testMode then return true end
-    local ok, method, mlPartyID, mlRaidID = pcall(GetLootMethod)
+    local ok, method, mlPartyID, mlRaidID = pcall(BLGetLootMethod)
     if not ok or method ~= "master" then return false end
     if GetNumRaidMembers() > 0 then
         if mlRaidID and UnitName("raid" .. mlRaidID) == UnitName("player") then return true end
@@ -4324,7 +4324,7 @@ function BananaLoot:AnnounceLootPreview(items)
             line = it.link .. qtyTxt .. self:L("UI_TAG_OPEN")
         end
 
-        SendChatMessage(line, channel)
+        BLSendChat(line, channel)
     end
 end
 
@@ -4524,10 +4524,10 @@ end
 -- ============================================================
 -- 8) LOOT-VERGABE-API (best effort, Server-API kann leicht abweichen!)
 -- ============================================================
--- Das echte Vanilla-1.12-API dokumentiert GetMasterLootCandidate(index)
+-- Das echte Vanilla-1.12-API dokumentiert BLMasterCandidate(index)
 -- mit nur EINEM Argument (der Slot spielt dabei serverseitig keine Rolle,
 -- die Kandidatenliste gilt für die gesamte Lootrunde). Manche private
--- Server implementieren stattdessen die spätere GetMasterLootCandidate(slot,
+-- Server implementieren stattdessen die spätere BLMasterCandidate(slot,
 -- index)-Variante mit zwei Argumenten. Eine "falsche" Signatur liefert nicht
 -- zwangsläufig nil zurück -- überzählige Argumente werden von Lua an native
 -- Funktionen einfach ignoriert, wodurch z.B. bei der Ein-Argument-Form
@@ -4544,9 +4544,9 @@ local function FindMasterLootCandidateIndex(lootSlot, winnerName, useSlotArg, ig
     for i = 1, 40 do
         local ok, name
         if useSlotArg then
-            ok, name = pcall(GetMasterLootCandidate, lootSlot, i)
+            ok, name = pcall(BLMasterCandidate, lootSlot, i)
         else
-            ok, name = pcall(GetMasterLootCandidate, i)
+            ok, name = pcall(BLMasterCandidate, i)
         end
         if ok and name then
             local cmp = name
@@ -6036,10 +6036,10 @@ local function TryAutoMasterLoot()
     local raid, boss = BananaLoot:FindBossByUnit(name)
     if not boss then return end
 
-    local ok, method = pcall(GetLootMethod)
+    local ok, method = pcall(BLGetLootMethod)
     if ok and method == "master" then return end -- schon ML, nichts zu tun
 
-    pcall(function() SetLootMethod("master", UnitName("player")) end)
+    pcall(function() BLSetLootMethod("master", UnitName("player")) end)
 end
 
 -- ============================================================
@@ -6239,7 +6239,7 @@ function BananaLoot:RLMarkPosted(key, broadcast)
     if broadcast then
         local channel = self:RLChannel()
         if channel then
-            pcall(function() SendAddonMessage(ROLL_SYNC_PREFIX, "RL~" .. key, channel) end)
+            pcall(function() BLSendAddon(ROLL_SYNC_PREFIX, "RL~" .. key, channel) end)
         end
     end
 end
@@ -6273,7 +6273,7 @@ function BananaLoot:TickChatQueue()
         if now >= e.due then
             table.remove(q, i)
             if not e.check or e.check() then
-                pcall(function() SendChatMessage(e.msg, e.channel) end)
+                pcall(function() BLSendChat(e.msg, e.channel) end)
                 self.chatNextTime = now + 1.2
                 if e.onSent then e.onSent() end
             end
@@ -6350,7 +6350,7 @@ function BananaLoot:RLSendAddon(text)
     end
     local channel = self:RLChannel()
     if not channel then return false end
-    pcall(function() SendAddonMessage(ROLL_SYNC_PREFIX, text, channel) end)
+    pcall(function() BLSendAddon(ROLL_SYNC_PREFIX, text, channel) end)
     return true
 end
 
@@ -6647,7 +6647,7 @@ function BananaLoot:SetLFMText(text)
     text = text or ""
     -- Die Eingabebox ist mehrzeilig dargestellt (automatischer Zeilen-
     -- umbruch fuer die Lesbarkeit, siehe BananaLootExtra.lua), aber der
-    -- eigentliche Text muss fuer SendChatMessage eine einzelne Zeile
+    -- eigentliche Text muss fuer BLSendChat eine einzelne Zeile
     -- bleiben -- ein versehentlich per Enter eingefuegter Zeilenumbruch
     -- wird daher zu einem Leerzeichen geglaettet.
     text = string.gsub(text, "[\n\r]+", " ")
@@ -6710,7 +6710,7 @@ local function PostLFMMessage()
     -- {TIME} -> aktuelle Startzeit bzw. "starts in N min" (bei jedem Posten neu berechnet)
     if BananaLoot.LFMExpandTime then text = BananaLoot:LFMExpandTime(text) end
     if BananaLoot.LFMSubstituteLinks then text = BananaLoot:LFMSubstituteLinks(text) end
-    SendChatMessage(text, "CHANNEL", nil, channelIndex)
+    BLSendChat(text, "CHANNEL", nil, channelIndex)
     BananaLoot.lfmLastPostTime = GetTime()
 end
 
@@ -6722,7 +6722,9 @@ function BananaLoot:StartLFM()
     local text = self:GetLFMText()
     if not text or Trim(text) == "" then return false, "no_text" end
     self.lfmRunning = true
+    BL_LFMClick = true
     PostLFMMessage()
+    BL_LFMClick = nil
     return true
 end
 
@@ -6763,7 +6765,7 @@ local function BuildRollPattern()
     return "^" .. p .. "$"
 end
 
-local eventFrame = CreateFrame("Frame", "BananaLootEventFrame")
+local eventFrame = BBCreateFrame("Frame", "BananaLootEventFrame")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("CHAT_MSG_WHISPER")
 eventFrame:RegisterEvent("CHAT_MSG_SYSTEM")
@@ -6783,7 +6785,7 @@ eventFrame:SetScript("OnEvent", function()
         if BananaLoot_UI and BananaLoot_UI.ApplyLocaleAll then BananaLoot_UI:ApplyLocaleAll() end
 
     elseif event == "CHAT_MSG_WHISPER" then
-        BananaLoot:HandleWhisper(arg2, arg1)
+        BananaLoot:HandleWhisper(BLNorm(arg2), arg1)
 
     elseif event == "CHAT_MSG_SYSTEM" then
         if BananaLoot.activeRoll and BananaLoot.activeRoll.running then
@@ -6844,8 +6846,8 @@ eventFrame:SetScript("OnEvent", function()
     elseif event == "CHAT_MSG_ADDON" then
         if arg1 == ROLL_SYNC_PREFIX then
             -- Raid-Code-Nachrichten (SR von BananaLoot Raider, siehe BananaLootRaidCode.lua)
-            if not (BananaLoot.HandleCodeMessage and BananaLoot:HandleCodeMessage(arg2, arg4, arg3)) then
-                BananaLoot:HandleRollSyncMessage(arg2, arg4)
+            if not (BananaLoot.HandleCodeMessage and BananaLoot:HandleCodeMessage(arg2, BLNorm(arg4), arg3)) then
+                BananaLoot:HandleRollSyncMessage(arg2, BLNorm(arg4))
             end
         end
 
@@ -6908,7 +6910,7 @@ eventFrame:SetScript("OnUpdate", function()
                     local unit = (remaining == 1) and BananaLoot:L("SECOND_SINGULAR") or BananaLoot:L("SECOND_PLURAL")
                     msg = string.format(BananaLoot:L("COUNTDOWN_N"), remaining, unit)
                 end
-                SendChatMessage(msg, BananaLoot:GetAnnounceChannel())
+                BLSendChat(msg, BananaLoot:GetAnnounceChannel())
             end
         end
     end
@@ -6929,8 +6931,8 @@ SlashCmdList["BANANALOOT"] = function(msg)
         if BananaLoot_UI and BananaLoot_UI.Refresh then BananaLoot_UI:Refresh() end
 
     elseif cmd == "wipeplus" then
-        if StaticPopup_Show then
-            StaticPopup_Show("BANANALOOT_CONFIRM_WIPE")
+        if BLPopupShow then
+            BLPopupShow("BANANALOOT_CONFIRM_WIPE")
         else
             EnsureDB()
             BananaLoot_DB.players = {}

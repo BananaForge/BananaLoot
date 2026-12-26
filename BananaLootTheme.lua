@@ -68,13 +68,13 @@ function T.StylePopup(frame, which)
     end
 end
 
-if StaticPopup_Show then
-    local origStaticPopupShow = StaticPopup_Show
-    StaticPopup_Show = function(which, text1, text2, data)
+if BLPopupShow then
+    local origStaticPopupShow = BLPopupShow
+    BLPopupShow = function(which, text1, text2, data)
         local frame = origStaticPopupShow(which, text1, text2, data)
         if not frame then
             for i = 1, 4 do
-                local f = getglobal("StaticPopup" .. i)
+                local f = BBGetGlobal("StaticPopup" .. i)
                 if f and f:IsShown() and f.which == which then frame = f end
             end
         end

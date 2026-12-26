@@ -20,9 +20,9 @@
 --     BananaLoot:TestHook()-Aufrufe).
 --
 -- SICHERHEIT (bitte beim Erweitern beibehalten)
---   - Waehrend des Tests wird SendChatMessage fuer RAID/PARTY/SAY lokal
+--   - Waehrend des Tests wird BLSendChat fuer RAID/PARTY/SAY lokal
 --     umgeleitet (mit [TEST]-Marke und Raid-Warning-Sound) und
---     SendAddonMessage fuer das BananaLoot-Praefix blockiert. Es verlaesst
+--     BLSendAddon fuer das BananaLoot-Praefix blockiert. Es verlaesst
 --     also NICHTS den eigenen Client. Beides wird beim Testende zurueck-
 --     gesetzt.
 --   - AUSNAHME "Sync Check" (Test-Raid ganz oben): dort gehen die Sync-Nachrichten (RS/RU/RT/RW/RC/AW,
@@ -343,7 +343,7 @@ local function TestSendChatMessage(msg, chatType, language, target)
         -- mehrere Zeilen in Folge nicht als Dauerton klingen).
         if GetTime() - TEST.lastWarnSound > 0.25 then
             TEST.lastWarnSound = GetTime()
-            pcall(function() PlaySound("RaidWarning") end)
+            pcall(function() BLPlaySound("RaidWarning") end)
         end
         return
     end
@@ -357,15 +357,15 @@ local function TestSendAddonMessage(prefix, text, channel, target)
 end
 
 local function InstallOverrides()
-    origSendChatMessage = SendChatMessage
-    origSendAddonMessage = SendAddonMessage
-    SendChatMessage = TestSendChatMessage
-    SendAddonMessage = TestSendAddonMessage
+    origSendChatMessage = BLSendChatReal
+    origSendAddonMessage = BLSendAddonReal
+    BL_ChatHook = TestSendChatMessage
+    BL_AddonHook = TestSendAddonMessage
 end
 
 local function RemoveOverrides()
-    if SendChatMessage == TestSendChatMessage then SendChatMessage = origSendChatMessage end
-    if SendAddonMessage == TestSendAddonMessage then SendAddonMessage = origSendAddonMessage end
+    if BL_ChatHook == TestSendChatMessage then BL_ChatHook = nil end
+    if BL_AddonHook == TestSendAddonMessage then BL_AddonHook = nil end
 end
 
 -- Roll-Sync im Test: statt ins Netz geht jede Nachricht lokal an BananaLoot Raider (falls
@@ -884,7 +884,7 @@ local function BeginRun()
     end
     BananaLoot_UI:StartPreparedRaid(entries[chosen].id)
     if BananaLoot.SRSyncTestStart then BananaLoot:SRSyncTestStart() end   -- SR+-Uebersicht aller Test-Raids an Raider
-    local srFrame = getglobal("BananaLootSRFrame")
+    local srFrame = BBGetGlobal("BananaLootSRFrame")
     if srFrame then srFrame:Show() end
     if BananaLoot_UI and BananaLoot_UI.Refresh then BananaLoot_UI:Refresh() end
 
@@ -903,7 +903,7 @@ end
 -- ============================================================
 -- 7) KLEINES STEUERFENSTER + TICKER
 -- ============================================================
-TEST.frame = CreateFrame("Frame", "BananaLootTestFrame", UIParent)
+TEST.frame = BBCreateFrame("Frame", "BananaLootTestFrame", UIParent)
 TEST.frame:SetWidth(380)
 TEST.frame:SetHeight(210)
 TEST.frame:SetPoint("TOP", UIParent, "TOP", 0, -120)
@@ -934,7 +934,7 @@ TEST.banner:SetText(BananaLoot:L("TEST_BANNER"))
 TEST.statusText = TEST.frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 TEST.statusText:SetPoint("TOP", TEST.frame, "TOP", 0, -70)
 
-TEST.lootBtn = CreateFrame("Button", "BananaLootTestLootBtn", TEST.frame, "UIPanelButtonTemplate")
+TEST.lootBtn = BBCreateFrame("Button", "BananaLootTestLootBtn", TEST.frame, "UIPanelButtonTemplate")
 TEST.lootBtn:SetWidth(160)
 TEST.lootBtn:SetHeight(22)
 TEST.lootBtn:SetPoint("BOTTOMLEFT", TEST.frame, "BOTTOMLEFT", 24, 22)
@@ -943,7 +943,7 @@ TEST.lootBtn:SetScript("OnClick", function()
     if BananaLoot_UI and BananaLoot_UI.ShowLoot then BananaLoot_UI:ShowLoot() end
 end)
 
-TEST.endBtn = CreateFrame("Button", "BananaLootTestEndBtn", TEST.frame, "UIPanelButtonTemplate")
+TEST.endBtn = BBCreateFrame("Button", "BananaLootTestEndBtn", TEST.frame, "UIPanelButtonTemplate")
 TEST.endBtn:SetWidth(150)
 TEST.endBtn:SetHeight(22)
 TEST.endBtn:SetPoint("BOTTOMRIGHT", TEST.frame, "BOTTOMRIGHT", -24, 22)
@@ -953,7 +953,7 @@ TEST.endBtn:SetScript("OnClick", function()
     TEST.frame:Hide()
 end)
 
-TEST.nextBtn = CreateFrame("Button", "BananaLootTestNextBtn", TEST.frame, "UIPanelButtonTemplate")
+TEST.nextBtn = BBCreateFrame("Button", "BananaLootTestNextBtn", TEST.frame, "UIPanelButtonTemplate")
 TEST.nextBtn:SetWidth(200)
 TEST.nextBtn:SetHeight(22)
 TEST.nextBtn:SetPoint("BOTTOM", TEST.frame, "BOTTOM", 0, 50)
@@ -991,7 +991,7 @@ function BananaLoot_UI:RefreshTest()
     TEST.statusText:SetText(st)
 end
 
-local ticker = CreateFrame("Frame")
+local ticker = BBCreateFrame("Frame")
 ticker:SetScript("OnUpdate", function()
     if TEST.phase == "idle" then return end
     local i = 1
@@ -1010,7 +1010,7 @@ end)
 -- 8) EINSTIEGSPUNKT (Button im Optionsfenster, Reiter Verwaltung)
 -- ============================================================
 -- Auswahlfenster: welcher der Test-Raids soll laufen? (einer je Raid mit Beutedaten)
-TEST.pick = CreateFrame("Frame", "BananaLootTestPickFrame", UIParent)
+TEST.pick = BBCreateFrame("Frame", "BananaLootTestPickFrame", UIParent)
 TEST.pick:SetWidth(520)
 TEST.pick:SetHeight(68 + table.getn(TEST_RAIDS) * 32 + 28)
 TEST.pick:SetPoint("CENTER", UIParent, "CENTER", 0, 40)
@@ -1028,7 +1028,7 @@ TEST.pick:SetScript("OnDragStart", function() TEST.pick:StartMoving() end)
 TEST.pick:SetScript("OnDragStop", function() TEST.pick:StopMovingOrSizing() end)
 TEST.pick:SetFrameStrata("DIALOG")
 TEST.pick:Hide()
-TEST.pickClose = CreateFrame("Button", "BananaLootTestPickClose", TEST.pick, "UIPanelCloseButton")
+TEST.pickClose = BBCreateFrame("Button", "BananaLootTestPickClose", TEST.pick, "UIPanelCloseButton")
 TEST.pickClose:SetPoint("TOPRIGHT", TEST.pick, "TOPRIGHT", -4, -4)
 TEST.pickClose:SetScript("OnClick", function() BananaLoot:PlayClickSound(); TEST.pick:Hide() end)
 TEST.pickTitle = TEST.pick:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
@@ -1038,7 +1038,7 @@ TEST.pickHint:SetPoint("TOP", TEST.pick, "TOP", 0, -40)
 TEST.pickHint:SetWidth(470)
 TEST.pickBtns = {}
 for k = 1, table.getn(TEST_RAIDS) do
-    local b = CreateFrame("Button", "BananaLootTestPickBtn" .. k, TEST.pick, "UIPanelButtonTemplate")
+    local b = BBCreateFrame("Button", "BananaLootTestPickBtn" .. k, TEST.pick, "UIPanelButtonTemplate")
     b:SetWidth(470)
     b:SetHeight(28)
     b:SetPoint("TOPLEFT", TEST.pick, "TOPLEFT", 25, -68 - (k - 1) * 32)
@@ -1134,7 +1134,7 @@ end
 -- zurueckgespielt. (Dieser Handler ist nach dem Kern-Handler registriert
 -- und laeuft daher erst, nachdem EnsureDB/RestoreSession schon gelaufen sind.)
 -- ============================================================
-local recoverFrame = CreateFrame("Frame")
+local recoverFrame = BBCreateFrame("Frame")
 recoverFrame:RegisterEvent("ADDON_LOADED")
 recoverFrame:SetScript("OnEvent", function()
     if event == "ADDON_LOADED" and arg1 == "BananaLoot" then

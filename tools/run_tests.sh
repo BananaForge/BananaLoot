@@ -20,7 +20,8 @@ for f in *.lua; do
 done
 
 # 3. Nur Sprachmittel, die es in Lua 5.0 (WoW 1.12) gibt
-if out="$("$LUA" tools/check_lua50.lua *.lua 2>&1)"; then
+#    (Compat_Forever.lua nicht: der Teil mit neueren Aufrufen laeuft nur im Forever-Client)
+if out="$("$LUA" tools/check_lua50.lua $(ls *.lua | grep -v '^Compat_Forever.lua$') 2>&1)"; then
   echo "ok    Lua-5.0-Kompatibilitaet"
 else
   printf "FEHLER Lua-5.0-Kompatibilitaet\n%s\n" "$out"; fail=1

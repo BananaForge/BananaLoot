@@ -2,7 +2,7 @@
 
 # 🍌 BananaLoot
 
-**Masterloot addon with chat-based soft-reserves and a local SR+ bonus system** for World of Warcraft Classic 1.12 (OctoWoW, Turtle WoW, and similar Vanilla servers)
+**Masterloot addon with chat-based soft-reserves and a local SR+ bonus system** for World of Warcraft Classic 1.12 (OctoWoW, Turtle WoW, and similar Vanilla servers) and the Forever client
 
 Behavior is inspired by the well-known RollFor workflow – the code itself is
 fully original (no code copied from elsewhere).
@@ -10,6 +10,14 @@ fully original (no code copied from elsewhere).
 Part of [BananaForge](https://github.com/BananaForge).
 
 **⬇️ [Download the latest version](https://github.com/BananaForge/BananaLoot/releases/latest)**
+
+---
+
+## 📸 Screenshot
+
+![Main window](screenshots/main-window.png)
+
+*Main window with the raid menu*
 
 ---
 
@@ -525,7 +533,7 @@ BananaLoot never talks to the internet on its own.
    [latest release](https://github.com/BananaForge/BananaLoot/releases/latest)
 2. Extract it into `World of Warcraft/Interface/AddOns/` – you should end up
    with `Interface/AddOns/BananaLoot/BananaLoot.toc`
-3. Restart the client or `/reload`
+3. Restart the client completely (`/reload` is not enough for new files)
 4. Keep it enabled under "AddOns" on the character selection screen
 5. The addon can be switched from German to English with a single click
    under Options → Display & Sound
@@ -617,6 +625,7 @@ No loot tool is perfect – here are the deliberate trade-offs:
 
 ```
 BananaLoot.toc            Addon manifest (version lives here and in BananaLoot.lua)
+BananaLoot_Mainline.toc   Addon manifest for the Forever client (same as _Camelot.toc)
 BananaLootItemDB.lua      Static item database (generated, don't edit by hand)
 BananaLootItemInfoExtra.lua Name/quality/icon for ~1,500 items missing from the item DB (generated)
 BananaLootItemTip.lua     Item tooltips for every item (local fallback from the item DB)

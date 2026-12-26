@@ -31,19 +31,19 @@ end
 -- Charakter zugeordnet werden soll (haeufiger Fehler beim Import ohne Gruppe).
 local function TryAssign(importName, target, onDone)
     local me = UnitName("player")
-    if target == me and importName ~= me and StaticPopup_Show and StaticPopupDialogs then
+    if target == me and importName ~= me and BLPopupShow and BLPopupDialogs then
         pendingAssign = { importName = importName, target = target, onDone = onDone }
-        StaticPopupDialogs["BANANALOOT_CONFIRM_ALIAS_SELF"].text = BananaLoot:L("ALIAS_SELF_POPUP")
-        StaticPopupDialogs["BANANALOOT_CONFIRM_ALIAS_SELF"].button1 = BananaLoot:L("ALIAS_SELF_YES")
-        StaticPopupDialogs["BANANALOOT_CONFIRM_ALIAS_SELF"].button2 = BananaLoot:L("UI_POPUP_CANCEL")
-        StaticPopup_Show("BANANALOOT_CONFIRM_ALIAS_SELF", importName, me)
+        BLPopupDialogs["BANANALOOT_CONFIRM_ALIAS_SELF"].text = BananaLoot:L("ALIAS_SELF_POPUP")
+        BLPopupDialogs["BANANALOOT_CONFIRM_ALIAS_SELF"].button1 = BananaLoot:L("ALIAS_SELF_YES")
+        BLPopupDialogs["BANANALOOT_CONFIRM_ALIAS_SELF"].button2 = BananaLoot:L("UI_POPUP_CANCEL")
+        BLPopupShow("BANANALOOT_CONFIRM_ALIAS_SELF", importName, me)
         return
     end
     DoAssign(importName, target, onDone)
 end
 
-if StaticPopupDialogs then
-    StaticPopupDialogs["BANANALOOT_CONFIRM_ALIAS_SELF"] = {
+if BLPopupDialogs then
+    BLPopupDialogs["BANANALOOT_CONFIRM_ALIAS_SELF"] = {
         text = "",
         button1 = "",
         button2 = "",
@@ -66,7 +66,7 @@ end
 -- ============================================================
 -- Auswahlfenster: Raider aus der aktuellen Raid-/Gruppenliste waehlen
 -- ============================================================
-local pickFrame = CreateFrame("Frame", "BananaLootAliasPickFrame", UIParent)
+local pickFrame = BBCreateFrame("Frame", "BananaLootAliasPickFrame", UIParent)
 pickFrame:SetWidth(240)
 pickFrame:SetHeight(380)
 pickFrame:SetPoint("CENTER", UIParent, "CENTER", 260, 0)
@@ -85,7 +85,7 @@ pickFrame:SetScript("OnDragStop", function() pickFrame:StopMovingOrSizing() end)
 pickFrame:SetFrameStrata("DIALOG")
 pickFrame:Hide()
 
-local pickClose = CreateFrame("Button", "BananaLootAliasPickClose", pickFrame, "UIPanelCloseButton")
+local pickClose = BBCreateFrame("Button", "BananaLootAliasPickClose", pickFrame, "UIPanelCloseButton")
 pickClose:SetPoint("TOPRIGHT", pickFrame, "TOPRIGHT", -4, -4)
 pickClose:SetScript("OnClick", function()
     BananaLoot:PlayClickSound()
@@ -96,17 +96,17 @@ local pickTitle = pickFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 pickTitle:SetPoint("TOP", pickFrame, "TOP", 0, -18)
 pickTitle:SetWidth(190)
 
-local pickScroll = CreateFrame("ScrollFrame", "BananaLootAliasPickScroll", pickFrame, "UIPanelScrollFrameTemplate")
+local pickScroll = BBCreateFrame("ScrollFrame", "BananaLootAliasPickScroll", pickFrame, "UIPanelScrollFrameTemplate")
 pickScroll:SetPoint("TOPLEFT", pickFrame, "TOPLEFT", 16, -44)
 pickScroll:SetPoint("BOTTOMRIGHT", pickFrame, "BOTTOMRIGHT", -30, 18)
 
-local pickChild = CreateFrame("Frame", "BananaLootAliasPickChild", pickScroll)
+local pickChild = BBCreateFrame("Frame", "BananaLootAliasPickChild", pickScroll)
 pickChild:SetWidth(180)
 pickChild:SetHeight(1)
 pickScroll:SetScrollChild(pickChild)
 
 for i = 1, PICK_MAX do
-    local b = CreateFrame("Button", "BananaLootAliasPickRow" .. i, pickChild, "UIPanelButtonTemplate")
+    local b = BBCreateFrame("Button", "BananaLootAliasPickRow" .. i, pickChild, "UIPanelButtonTemplate")
     b:SetWidth(176)
     b:SetHeight(PICK_ROW_H - 2)
     b:SetPoint("TOPLEFT", pickChild, "TOPLEFT", 0, -(i - 1) * PICK_ROW_H)
@@ -117,7 +117,7 @@ end
 -- ============================================================
 -- Hauptfenster: nicht gefundene Namen mit Vorschlag
 -- ============================================================
-local frame = CreateFrame("Frame", "BananaLootAliasFrame", UIParent)
+local frame = BBCreateFrame("Frame", "BananaLootAliasFrame", UIParent)
 frame:SetWidth(470)
 frame:SetHeight(420)
 frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -136,7 +136,7 @@ frame:SetScript("OnDragStop", function() frame:StopMovingOrSizing() end)
 frame:SetFrameStrata("DIALOG")
 frame:Hide()
 
-local closeBtn = CreateFrame("Button", "BananaLootAliasCloseButton", frame, "UIPanelCloseButton")
+local closeBtn = BBCreateFrame("Button", "BananaLootAliasCloseButton", frame, "UIPanelCloseButton")
 closeBtn:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -4, -4)
 closeBtn:SetScript("OnClick", function()
     BananaLoot:PlayClickSound()
@@ -152,11 +152,11 @@ hint:SetPoint("TOP", frame, "TOP", 0, -40)
 hint:SetWidth(420)
 hint:SetJustifyH("CENTER")
 
-local scroll = CreateFrame("ScrollFrame", "BananaLootAliasScroll", frame, "UIPanelScrollFrameTemplate")
+local scroll = BBCreateFrame("ScrollFrame", "BananaLootAliasScroll", frame, "UIPanelScrollFrameTemplate")
 scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", 16, -76)
 scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -30, 30)
 
-local child = CreateFrame("Frame", "BananaLootAliasScrollChild", scroll)
+local child = BBCreateFrame("Frame", "BananaLootAliasScrollChild", scroll)
 child:SetWidth(420)
 child:SetHeight(1)
 scroll:SetScrollChild(child)
@@ -165,7 +165,7 @@ local overflowText = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmal
 overflowText:SetPoint("BOTTOM", frame, "BOTTOM", 0, 12)
 overflowText:SetText("")
 
-local manageBtn = CreateFrame("Button", "BananaLootAliasManageButton", frame, "UIPanelButtonTemplate")
+local manageBtn = BBCreateFrame("Button", "BananaLootAliasManageButton", frame, "UIPanelButtonTemplate")
 manageBtn:SetWidth(150)
 manageBtn:SetHeight(20)
 manageBtn:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 16, 8)
@@ -175,7 +175,7 @@ manageBtn:SetScript("OnClick", function()
 end)
 
 local function CreateRow(i)
-    local r = CreateFrame("Frame", "BananaLootAliasRow" .. i, child)
+    local r = BBCreateFrame("Frame", "BananaLootAliasRow" .. i, child)
     r:SetWidth(420)
     r:SetHeight(ROW_H)
     r:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -(i - 1) * ROW_H)
@@ -190,18 +190,18 @@ local function CreateRow(i)
     r.sugText:SetWidth(110)
     r.sugText:SetJustifyH("LEFT")
 
-    r.sugBtn = CreateFrame("Button", "BananaLootAliasRow" .. i .. "SugBtn", r, "UIPanelButtonTemplate")
+    r.sugBtn = BBCreateFrame("Button", "BananaLootAliasRow" .. i .. "SugBtn", r, "UIPanelButtonTemplate")
     r.sugBtn:SetWidth(80)
     r.sugBtn:SetHeight(20)
     r.sugBtn:SetPoint("LEFT", r, "LEFT", 238, 0)
 
-    r.pickBtn = CreateFrame("Button", "BananaLootAliasRow" .. i .. "PickBtn", r, "UIPanelButtonTemplate")
+    r.pickBtn = BBCreateFrame("Button", "BananaLootAliasRow" .. i .. "PickBtn", r, "UIPanelButtonTemplate")
     r.pickBtn:SetWidth(80)
     r.pickBtn:SetHeight(20)
     r.pickBtn:SetPoint("LEFT", r, "LEFT", 322, 0)
 
     -- Nur ohne Gruppe: Textfeld mit Namen + OK (statt Vorschlag/Waehlen)
-    r.edit = CreateFrame("EditBox", "BananaLootAliasRow" .. i .. "Edit", r, "InputBoxTemplate")
+    r.edit = BBCreateFrame("EditBox", "BananaLootAliasRow" .. i .. "Edit", r, "InputBoxTemplate")
     r.edit:SetWidth(180)
     r.edit:SetHeight(20)
     r.edit:SetPoint("LEFT", r, "LEFT", 132, 0)
@@ -211,7 +211,7 @@ local function CreateRow(i)
     r.edit:SetScript("OnEnterPressed", function() this:GetParent().okBtn:Click() end)
     r.edit:Hide()
 
-    r.okBtn = CreateFrame("Button", "BananaLootAliasRow" .. i .. "OkBtn", r, "UIPanelButtonTemplate")
+    r.okBtn = BBCreateFrame("Button", "BananaLootAliasRow" .. i .. "OkBtn", r, "UIPanelButtonTemplate")
     r.okBtn:SetWidth(80)
     r.okBtn:SetHeight(20)
     r.okBtn:SetPoint("LEFT", r, "LEFT", 322, 0)
@@ -357,7 +357,7 @@ end
 local MGR_ROW_H = 24
 local MGR_MAX = 30
 
-local mgrFrame = CreateFrame("Frame", "BananaLootAliasMgrFrame", UIParent)
+local mgrFrame = BBCreateFrame("Frame", "BananaLootAliasMgrFrame", UIParent)
 mgrFrame:SetWidth(400)
 mgrFrame:SetHeight(400)
 mgrFrame:SetPoint("CENTER", UIParent, "CENTER", 30, 0)
@@ -376,7 +376,7 @@ mgrFrame:SetScript("OnDragStop", function() mgrFrame:StopMovingOrSizing() end)
 mgrFrame:SetFrameStrata("DIALOG")
 mgrFrame:Hide()
 
-local mgrClose = CreateFrame("Button", "BananaLootAliasMgrClose", mgrFrame, "UIPanelCloseButton")
+local mgrClose = BBCreateFrame("Button", "BananaLootAliasMgrClose", mgrFrame, "UIPanelCloseButton")
 mgrClose:SetPoint("TOPRIGHT", mgrFrame, "TOPRIGHT", -4, -4)
 mgrClose:SetScript("OnClick", function()
     BananaLoot:PlayClickSound()
@@ -391,11 +391,11 @@ mgrHint:SetPoint("TOP", mgrFrame, "TOP", 0, -40)
 mgrHint:SetWidth(350)
 mgrHint:SetJustifyH("CENTER")
 
-local mgrScroll = CreateFrame("ScrollFrame", "BananaLootAliasMgrScroll", mgrFrame, "UIPanelScrollFrameTemplate")
+local mgrScroll = BBCreateFrame("ScrollFrame", "BananaLootAliasMgrScroll", mgrFrame, "UIPanelScrollFrameTemplate")
 mgrScroll:SetPoint("TOPLEFT", mgrFrame, "TOPLEFT", 16, -76)
 mgrScroll:SetPoint("BOTTOMRIGHT", mgrFrame, "BOTTOMRIGHT", -30, 30)
 
-local mgrChild = CreateFrame("Frame", "BananaLootAliasMgrChild", mgrScroll)
+local mgrChild = BBCreateFrame("Frame", "BananaLootAliasMgrChild", mgrScroll)
 mgrChild:SetWidth(350)
 mgrChild:SetHeight(1)
 mgrScroll:SetScrollChild(mgrChild)
@@ -406,7 +406,7 @@ mgrOverflow:SetText("")
 
 local mgrRows = {}
 for i = 1, MGR_MAX do
-    local r = CreateFrame("Frame", "BananaLootAliasMgrRow" .. i, mgrChild)
+    local r = BBCreateFrame("Frame", "BananaLootAliasMgrRow" .. i, mgrChild)
     r:SetWidth(350)
     r:SetHeight(MGR_ROW_H)
     r:SetPoint("TOPLEFT", mgrChild, "TOPLEFT", 0, -(i - 1) * MGR_ROW_H)
@@ -414,7 +414,7 @@ for i = 1, MGR_MAX do
     r.text:SetPoint("LEFT", r, "LEFT", 0, 0)
     r.text:SetWidth(250)
     r.text:SetJustifyH("LEFT")
-    r.btn = CreateFrame("Button", "BananaLootAliasMgrRow" .. i .. "Btn", r, "UIPanelButtonTemplate")
+    r.btn = BBCreateFrame("Button", "BananaLootAliasMgrRow" .. i .. "Btn", r, "UIPanelButtonTemplate")
     r.btn:SetWidth(80)
     r.btn:SetHeight(20)
     r.btn:SetPoint("LEFT", r, "LEFT", 262, 0)

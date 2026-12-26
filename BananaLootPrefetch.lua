@@ -72,7 +72,7 @@ local SEEN_SECONDS = 90 * 86400  -- so lange gilt ein Item als "bereits angefrag
 local GRACE = 6                    -- Sekunden nach der letzten Anfrage bis zur Auswertung
 local AUTO_DELAY = 30              -- Sekunden nach dem Login bis "alles vorladen" startet
 
-local tip = CreateFrame("GameTooltip", "BananaLootPrefetchTooltip", nil, "GameTooltipTemplate")
+local tip = BBCreateFrame("GameTooltip", "BananaLootPrefetchTooltip", nil, "GameTooltipTemplate")
 tip:SetOwner(WorldFrame, "ANCHOR_NONE")
 
 local queue, qHead, qTail = {}, 1, 0
@@ -139,7 +139,7 @@ local function CollectAllItems()
     return ids
 end
 
-local worker = CreateFrame("Frame")
+local worker = BBCreateFrame("Frame")
 worker:Hide()
 local elapsed = 0
 worker:SetScript("OnUpdate", function()
@@ -301,7 +301,7 @@ end
 -- Zonenwechsel -> nach kurzer Verzoegerung Instanz-Items vorladen; Login -> alles vorladen
 local pending = nil
 local autoAt = nil
-local ev = CreateFrame("Frame")
+local ev = BBCreateFrame("Frame")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")
 ev:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 ev:RegisterEvent("PLAYER_LOGIN")

@@ -1,10 +1,12 @@
 ## Interface: 11200
 ## Title: BananaLoot |cff33ff99(SoftReserve + SR+)|r
 ## Notes: Masterloot-Addon mit Chat-basierten Soft-Reserves und lokalem SR+ Bonussystem, gebaut für OctoWoW (Vanilla 1.12)
-## Author: Du
-## Version: 3.80
+## Author: BananaForge
+## Version: 3.81
 ## SavedVariables: BananaLoot_DB
 
+Compat_Forever.lua
+Loot_Forever.lua
 BananaLootTheme.lua
 BananaLootItemDB.lua
 BananaLootItemInfoExtra.lua

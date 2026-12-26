@@ -8,7 +8,7 @@
 -- Die Buttons selbst bleiben unveraendert (inkl. Klick-Verhalten), sie
 -- werden nur umgehaengt und neu angeordnet.
 
-local srFrame = getglobal("BananaLootSRFrame")
+local srFrame = BBGetGlobal("BananaLootSRFrame")
 if not srFrame then return end
 
 -- Layout des Seitenmenues: einheitliche Buttonhoehe, klare Abstaende, vier
@@ -21,7 +21,7 @@ local PANEL_PAD = 12
 -- ============================================================
 -- Seitenpanel
 -- ============================================================
-local panel = CreateFrame("Frame", "BananaLootSRMenuPanel", srFrame)
+local panel = BBCreateFrame("Frame", "BananaLootSRMenuPanel", srFrame)
 panel:SetWidth(PANEL_W)
 panel:SetHeight(344)
 -- Der Fensterrahmen des SR-Fensters liegt optisch einige Pixel innerhalb der
@@ -42,7 +42,7 @@ local moved = {
     { "BananaLootLFMQuickBtn", -124 },
 }
 for i = 1, table.getn(moved) do
-    local btn = getglobal(moved[i][1])
+    local btn = BBGetGlobal(moved[i][1])
     if btn then
         btn:SetParent(panel)
         btn:ClearAllPoints()
@@ -65,18 +65,18 @@ AddSeparator(-162)
 
 -- Hauptfenster neu ordnen: Sperren/ML-GL/Loot-Fenster in eine Zeile, Liste
 -- rueckt hoch, unten bleibt Platz fuer den Timer.
-local lockBtn = getglobal("BananaLootLockBtn")
+local lockBtn = BBGetGlobal("BananaLootLockBtn")
 if lockBtn then
     lockBtn:ClearAllPoints()
     lockBtn:SetPoint("TOPLEFT", srFrame, "TOPLEFT", 20, -100)
 end
-local openLootBtn = getglobal("BananaLootOpenLootBtn")
-local lootMethodBtn = getglobal("BananaLootLootMethodBtn")
+local openLootBtn = BBGetGlobal("BananaLootOpenLootBtn")
+local lootMethodBtn = BBGetGlobal("BananaLootLootMethodBtn")
 if openLootBtn and lootMethodBtn then
     openLootBtn:ClearAllPoints()
     openLootBtn:SetPoint("LEFT", lootMethodBtn, "RIGHT", 6, 0)
 end
-local srScroll = getglobal("BananaLootSRScrollFrame")
+local srScroll = BBGetGlobal("BananaLootSRScrollFrame")
 if srScroll then
     srScroll:SetPoint("TOPLEFT", srFrame, "TOPLEFT", 20, -128)
     srScroll:SetPoint("BOTTOMRIGHT", srFrame, "BOTTOMRIGHT", -34, 44)
@@ -89,7 +89,7 @@ end
 -- ============================================================
 local setMode = nil
 
-local setFrame = CreateFrame("Frame", "BananaLootSetPlayerFrame", UIParent)
+local setFrame = BBCreateFrame("Frame", "BananaLootSetPlayerFrame", UIParent)
 setFrame:SetWidth(340)
 setFrame:SetHeight(190)
 setFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -108,7 +108,7 @@ setFrame:SetScript("OnDragStop", function() setFrame:StopMovingOrSizing() end)
 setFrame:SetFrameStrata("DIALOG")
 setFrame:Hide()
 
-local setClose = CreateFrame("Button", "BananaLootSetPlayerCloseButton", setFrame, "UIPanelCloseButton")
+local setClose = BBCreateFrame("Button", "BananaLootSetPlayerCloseButton", setFrame, "UIPanelCloseButton")
 setClose:SetPoint("TOPRIGHT", setFrame, "TOPRIGHT", -4, -4)
 setClose:SetScript("OnClick", function()
     BananaLoot:PlayClickSound()
@@ -127,7 +127,7 @@ local setCurrent = setFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlight"
 setCurrent:SetPoint("TOPLEFT", setFrame, "TOPLEFT", 26, -84)
 setCurrent:SetJustifyH("LEFT")
 
-local setBox = CreateFrame("EditBox", "BananaLootSetPlayerBox", setFrame, "InputBoxTemplate")
+local setBox = BBCreateFrame("EditBox", "BananaLootSetPlayerBox", setFrame, "InputBoxTemplate")
 setBox:SetWidth(150)
 setBox:SetHeight(20)
 setBox:SetPoint("TOPLEFT", setFrame, "TOPLEFT", 30, -110)
@@ -136,7 +136,7 @@ setBox:SetMaxLetters(24)
 setBox:SetScript("OnEscapePressed", function() setFrame:Hide() end)
 
 -- Dropdown-artige Auswahl aus Raid/Gruppe (nur in einer Gruppe nutzbar)
-local setPickBtn = CreateFrame("Button", "BananaLootSetPlayerPickBtn", setFrame, "UIPanelButtonTemplate")
+local setPickBtn = BBCreateFrame("Button", "BananaLootSetPlayerPickBtn", setFrame, "UIPanelButtonTemplate")
 setPickBtn:SetWidth(130)
 setPickBtn:SetHeight(22)
 setPickBtn:SetPoint("LEFT", setBox, "RIGHT", 10, 0)
@@ -152,12 +152,12 @@ setPickBtn:SetScript("OnClick", function()
     end
 end)
 
-local setSaveBtn = CreateFrame("Button", "BananaLootSetPlayerSaveBtn", setFrame, "UIPanelButtonTemplate")
+local setSaveBtn = BBCreateFrame("Button", "BananaLootSetPlayerSaveBtn", setFrame, "UIPanelButtonTemplate")
 setSaveBtn:SetWidth(110)
 setSaveBtn:SetHeight(20)
 setSaveBtn:SetPoint("TOPLEFT", setBox, "BOTTOMLEFT", -4, -14)
 
-local setClearBtn = CreateFrame("Button", "BananaLootSetPlayerClearBtn", setFrame, "UIPanelButtonTemplate")
+local setClearBtn = BBCreateFrame("Button", "BananaLootSetPlayerClearBtn", setFrame, "UIPanelButtonTemplate")
 setClearBtn:SetWidth(170)
 setClearBtn:SetHeight(20)
 setClearBtn:SetPoint("LEFT", setSaveBtn, "RIGHT", 8, 0)
@@ -246,7 +246,7 @@ local function OpenSetFrame(mode)
 end
 
 -- Buttons im Seitenmenue (unter LFM)
-local deBtn = CreateFrame("Button", "BananaLootSetDEBtn", panel, "UIPanelButtonTemplate")
+local deBtn = BBCreateFrame("Button", "BananaLootSetDEBtn", panel, "UIPanelButtonTemplate")
 deBtn:SetWidth(BTN_W)
 deBtn:SetHeight(BTN_H)
 deBtn:SetPoint("TOPLEFT", panel, "TOPLEFT", PANEL_PAD, -172)
@@ -255,7 +255,7 @@ deBtn:SetScript("OnClick", function()
     OpenSetFrame("de")
 end)
 
-local brBtn = CreateFrame("Button", "BananaLootSetBRBtn", panel, "UIPanelButtonTemplate")
+local brBtn = BBCreateFrame("Button", "BananaLootSetBRBtn", panel, "UIPanelButtonTemplate")
 brBtn:SetWidth(BTN_W)
 brBtn:SetHeight(BTN_H)
 brBtn:SetPoint("TOPLEFT", panel, "TOPLEFT", PANEL_PAD, -204)
@@ -265,7 +265,7 @@ brBtn:SetScript("OnClick", function()
 end)
 
 -- Auto-Masterloot bei Boss-Target (alle Raidbosse) an/aus, Standard: an
-local autoMLBtn = CreateFrame("Button", "BananaLootAutoMLMenuBtn", panel, "UIPanelButtonTemplate")
+local autoMLBtn = BBCreateFrame("Button", "BananaLootAutoMLMenuBtn", panel, "UIPanelButtonTemplate")
 autoMLBtn:SetWidth(BTN_W)
 autoMLBtn:SetHeight(BTN_H)
 autoMLBtn:SetPoint("TOPLEFT", panel, "TOPLEFT", PANEL_PAD, -236)
@@ -286,7 +286,7 @@ autoMLBtn:SetScript("OnClick", function()
 end)
 
 -- Raider-Sync: SR+-Uebersicht aller vorbereiteten Raids an BananaLoot Raider (Gruppe + Gilde) schicken
-local syncBtn = CreateFrame("Button", "BananaLootRaiderSyncBtn", panel, "UIPanelButtonTemplate")
+local syncBtn = BBCreateFrame("Button", "BananaLootRaiderSyncBtn", panel, "UIPanelButtonTemplate")
 syncBtn:SetWidth(BTN_W)
 syncBtn:SetHeight(BTN_H)
 syncBtn:SetPoint("TOPLEFT", panel, "TOPLEFT", PANEL_PAD, -268)
@@ -302,7 +302,7 @@ end)
 syncBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 -- Discord-Export/-Import eines Raids (siehe BananaLootRaidIO.lua)
-local ioBtn = CreateFrame("Button", "BananaLootRaidIOMenuBtn", panel, "UIPanelButtonTemplate")
+local ioBtn = BBCreateFrame("Button", "BananaLootRaidIOMenuBtn", panel, "UIPanelButtonTemplate")
 ioBtn:SetWidth(BTN_W)
 ioBtn:SetHeight(BTN_H)
 ioBtn:SetPoint("TOPLEFT", panel, "TOPLEFT", PANEL_PAD, -300)
@@ -329,13 +329,13 @@ end
 -- ============================================================
 -- Raid starten / beenden
 -- ============================================================
-local raidBtn = CreateFrame("Button", "BananaLootRaidToggleBtn", panel, "UIPanelButtonTemplate")
+local raidBtn = BBCreateFrame("Button", "BananaLootRaidToggleBtn", panel, "UIPanelButtonTemplate")
 raidBtn:SetWidth(BTN_W)
 raidBtn:SetHeight(32)
 raidBtn:SetPoint("TOPLEFT", panel, "TOPLEFT", PANEL_PAD, -42)
 
 -- Auswahl des vorbereiteten Raids (oeffnet die Liste, siehe BananaLootRaidSetup.lua)
-local raidSelBtn = CreateFrame("Button", "BananaLootRaidSelectBtn", panel, "UIPanelButtonTemplate")
+local raidSelBtn = BBCreateFrame("Button", "BananaLootRaidSelectBtn", panel, "UIPanelButtonTemplate")
 raidSelBtn:SetWidth(BTN_W)
 raidSelBtn:SetHeight(26)
 raidSelBtn:SetPoint("TOPLEFT", panel, "TOPLEFT", PANEL_PAD, -12)
@@ -412,24 +412,24 @@ local function FinishRaid(raise)
     if BananaLoot_UI and BananaLoot_UI.Refresh then BananaLoot_UI:Refresh() end
 end
 
-if StaticPopupDialogs then
-    StaticPopupDialogs["BANANALOOT_CONFIRM_END_RAID"] = {
+if BLPopupDialogs then
+    BLPopupDialogs["BANANALOOT_CONFIRM_END_RAID"] = {
         text = "",
         button1 = "",
         button2 = "",
         OnAccept = function()
-            local d = StaticPopupDialogs["BANANALOOT_CONFIRM_RAISE_SRPLUS"]
+            local d = BLPopupDialogs["BANANALOOT_CONFIRM_RAISE_SRPLUS"]
             d.text = BananaLoot:L("RAID_POPUP_RAISE_TEXT")
             d.button1 = BananaLoot:L("RAID_POPUP_RAISE_YES")
             d.button2 = BananaLoot:L("RAID_POPUP_RAISE_NO")
-            StaticPopup_Show("BANANALOOT_CONFIRM_RAISE_SRPLUS", BananaLoot:CountRaidAttendees())
+            BLPopupShow("BANANALOOT_CONFIRM_RAISE_SRPLUS", BananaLoot:CountRaidAttendees())
         end,
         timeout = 0,
         whileDead = true,
         hideOnEscape = true,
     }
 
-    StaticPopupDialogs["BANANALOOT_CONFIRM_RAISE_SRPLUS"] = {
+    BLPopupDialogs["BANANALOOT_CONFIRM_RAISE_SRPLUS"] = {
         text = "",
         button1 = "",
         button2 = "",
@@ -444,11 +444,11 @@ end
 raidBtn:SetScript("OnClick", function()
     BananaLoot:PlayClickSound()
     if BananaLoot:IsRaidRunning() then
-        local d = StaticPopupDialogs["BANANALOOT_CONFIRM_END_RAID"]
+        local d = BLPopupDialogs["BANANALOOT_CONFIRM_END_RAID"]
         d.text = BananaLoot:L("RAID_POPUP_END_TEXT")
         d.button1 = BananaLoot:L("UI_POPUP_YES")
         d.button2 = BananaLoot:L("UI_POPUP_CANCEL")
-        StaticPopup_Show("BANANALOOT_CONFIRM_END_RAID")
+        BLPopupShow("BANANALOOT_CONFIRM_END_RAID")
     else
         -- Gewaehlten vorbereiteten Raid starten (ohne Auswahl: Raid-Liste).
         -- Ohne Raid-Daten (BananaLootRaidSetup.lua fehlt) wie bisher direkt starten.
@@ -466,8 +466,8 @@ end)
 -- der Raid taucht in der Raid-Zaehlung von BananaGuild nicht auf. Gewarnt wird nur in einer Raidgruppe, hoechstens alle
 -- 30 Minuten (Popup "Raid starten" / "Spaeter" plus eine Chatzeile).
 -- ============================================================
-if StaticPopupDialogs then
-    StaticPopupDialogs["BANANALOOT_NO_RAID"] = {
+if BLPopupDialogs then
+    BLPopupDialogs["BANANALOOT_NO_RAID"] = {
         text = "",
         button1 = "",
         button2 = "",
@@ -490,12 +490,12 @@ function BananaLoot:WarnNoRaid()
     if (self.noRaidNext or 0) > now then return end
     self.noRaidNext = now + 1800
     DEFAULT_CHAT_FRAME:AddMessage(self:L("NORAID_CHAT"))
-    if StaticPopupDialogs and StaticPopupDialogs["BANANALOOT_NO_RAID"] then
-        local d = StaticPopupDialogs["BANANALOOT_NO_RAID"]
+    if BLPopupDialogs and BLPopupDialogs["BANANALOOT_NO_RAID"] then
+        local d = BLPopupDialogs["BANANALOOT_NO_RAID"]
         d.text = self:L("NORAID_POPUP_TEXT")
         d.button1 = self:L("NORAID_POPUP_START")
         d.button2 = self:L("NORAID_POPUP_LATER")
-        StaticPopup_Show("BANANALOOT_NO_RAID")
+        BLPopupShow("BANANALOOT_NO_RAID")
     end
 end
 
@@ -516,7 +516,7 @@ end
 -- ============================================================
 -- Aus-/Einklapp-Button am rechten Fensterrand
 -- ============================================================
-local toggleBtn = CreateFrame("Button", "BananaLootSRMenuToggle", srFrame, "UIPanelButtonTemplate")
+local toggleBtn = BBCreateFrame("Button", "BananaLootSRMenuToggle", srFrame, "UIPanelButtonTemplate")
 toggleBtn:SetWidth(24)
 toggleBtn:SetHeight(24)
 toggleBtn:SetPoint("TOPRIGHT", srFrame, "TOPRIGHT", -14, -64)
@@ -552,7 +552,7 @@ srFrame:SetScript("OnShow", function()
 end)
 
 -- Timer: Anzeige 1x pro Sekunde aktualisieren (nur wenn sichtbar)
-local ticker = CreateFrame("Frame", "BananaLootRaidTicker", UIParent)
+local ticker = BBCreateFrame("Frame", "BananaLootRaidTicker", UIParent)
 ticker.elapsed = 0
 ticker:SetScript("OnUpdate", function()
     ticker.elapsed = ticker.elapsed + arg1

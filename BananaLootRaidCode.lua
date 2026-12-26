@@ -96,7 +96,7 @@ end
 -- ============================================================
 function BananaLoot:GenerateRaidCode(key)
     BananaLoot.EnsureDB()
-    math.randomseed(time() + math.floor(GetTime() * 1000))
+    pcall(math.randomseed, time() + math.floor(GetTime() * 1000))   -- Forever: randomseed ist gesperrt und wirft einen Fehler
     local code
     for _ = 1, 50 do
         local s = ""
@@ -169,7 +169,7 @@ function BananaLoot:RaidCodeChannel()
     return nil
 end
 
-C.frame = CreateFrame("Frame", "BananaLootRaidCodeFrame")
+C.frame = BBCreateFrame("Frame", "BananaLootRaidCodeFrame")
 C.frame:Hide()
 C.elapsed = 0
 C.frame:SetScript("OnUpdate", function()
@@ -190,7 +190,7 @@ C.frame:SetScript("OnUpdate", function()
             local m = C.queue[C.qHead]
             C.queue[C.qHead] = nil
             C.qHead = C.qHead + 1
-            pcall(function() SendAddonMessage(PREFIX, m[1], m[2]) end)
+            pcall(function() BLSendAddon(PREFIX, m[1], m[2]) end)
         end
     end
     if C.qHead > C.qTail and table.getn(C.timers) == 0 then C.frame:Hide() end
@@ -610,7 +610,7 @@ function BananaLoot:PostRaidCode(entry)
     local msg = string.format(self:L("CODE_POST_TEXT"), entry.name or "", entry.code)
     local channel = self:RaidCodeChannel()
     if channel then
-        pcall(function() SendChatMessage(msg, channel) end)
+        pcall(function() BLSendChat(msg, channel) end)
     else
         DEFAULT_CHAT_FRAME:AddMessage(msg)
     end
@@ -625,7 +625,7 @@ local function VersionNewer(a, b)
     local function part(v, i)
         local n = 0
         local k = 0
-        for num in string.gfind(v or "0", "%d+") do
+        for num in BBgfind(v or "0", "%d+") do
             k = k + 1
             if k == i then n = tonumber(num) or 0 end
         end
@@ -680,7 +680,7 @@ end
 -- (gruen = aktuell, orange = veraltet, grau = keine Antwort). Quelle: HA/RV-Antworten auf HQ.
 -- BananaLoot.RAIDER_LATEST = neueste bekannte Raider-Version (bei jeder Raider-Aenderung mitpflegen).
 -- ============================================================
-BananaLoot.RAIDER_LATEST = "1.22"
+BananaLoot.RAIDER_LATEST = "1.23"
 local VW = { rows = {}, offset = 0 }
 local VROWS = 14
 BananaLoot_UI.versionWin = VW
@@ -743,7 +743,7 @@ function BananaLoot_UI:RefreshVersionWindow()
     VW.summary:SetText(string.format(BananaLoot:L("VER_SUMMARY"), blOk, blOld, blNone, rOk, rOld, rNone))
 end
 
-VW.frame = CreateFrame("Frame", "BananaLootVersionFrame", UIParent)
+VW.frame = BBCreateFrame("Frame", "BananaLootVersionFrame", UIParent)
 VW.frame:SetWidth(400)
 VW.frame:SetHeight(VROWS * 20 + 150)
 VW.frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -763,7 +763,7 @@ VW.frame:SetFrameStrata("DIALOG")
 VW.frame:Hide()
 VW.title = VW.frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 VW.title:SetPoint("TOP", VW.frame, "TOP", 0, -16)
-VW.close = CreateFrame("Button", "BananaLootVersionFrameClose", VW.frame, "UIPanelCloseButton")
+VW.close = BBCreateFrame("Button", "BananaLootVersionFrameClose", VW.frame, "UIPanelCloseButton")
 VW.close:SetPoint("TOPRIGHT", VW.frame, "TOPRIGHT", -4, -4)
 VW.close:SetScript("OnClick", function() BananaLoot:PlayClickSound(); this:GetParent():Hide() end)
 VW.hint = VW.frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
@@ -775,7 +775,7 @@ VW.colBL = VW.frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 VW.colBL:SetPoint("TOPLEFT", VW.frame, "TOPLEFT", 190, -72)
 VW.colRD = VW.frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 VW.colRD:SetPoint("TOPLEFT", VW.frame, "TOPLEFT", 290, -72)
-VW.list = CreateFrame("Frame", "BananaLootVersionList", VW.frame)
+VW.list = BBCreateFrame("Frame", "BananaLootVersionList", VW.frame)
 VW.list:SetWidth(360)
 VW.list:SetHeight(VROWS * 20)
 VW.list:SetPoint("TOPLEFT", VW.frame, "TOPLEFT", 20, -92)
@@ -805,7 +805,7 @@ VW.empty:SetPoint("TOP", VW.frame, "TOP", 0, -120)
 VW.summary = VW.frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 VW.summary:SetPoint("BOTTOM", VW.frame, "BOTTOM", 0, 52)
 VW.summary:SetWidth(360)
-VW.refreshBtn = CreateFrame("Button", "BananaLootVersionRefreshBtn", VW.frame, "UIPanelButtonTemplate")
+VW.refreshBtn = BBCreateFrame("Button", "BananaLootVersionRefreshBtn", VW.frame, "UIPanelButtonTemplate")
 VW.refreshBtn:SetWidth(150)
 VW.refreshBtn:SetHeight(22)
 VW.refreshBtn:SetPoint("BOTTOM", VW.frame, "BOTTOM", 0, 20)
@@ -836,9 +836,9 @@ function BananaLoot_UI:ShowVersions()
     After(3.5, function() BananaLoot_UI:RefreshVersionWindow() end)
 end
 
-local srMainV = getglobal("BananaLootSRFrame")
+local srMainV = BBGetGlobal("BananaLootSRFrame")
 if srMainV then
-    VW.openBtn = CreateFrame("Button", "BananaLootVersionBtn", srMainV, "UIPanelButtonTemplate")
+    VW.openBtn = BBCreateFrame("Button", "BananaLootVersionBtn", srMainV, "UIPanelButtonTemplate")
     VW.openBtn:SetWidth(100)
     VW.openBtn:SetHeight(22)
     VW.openBtn:SetPoint("BOTTOMRIGHT", srMainV, "BOTTOMRIGHT", -176, 14)
@@ -873,7 +873,7 @@ function BananaLoot:GetGroupMembers(includeSelf)
     local n = GetNumRaidMembers()
     if n > 0 then
         for i = 1, n do
-            local name = GetRaidRosterInfo(i)
+            local name = BLRaidRoster(i)
             if name and (includeSelf or name ~= me) then table.insert(names, name) end
         end
     else
@@ -906,12 +906,12 @@ function BananaLoot:HandOverRaidLead(name)
         return false
     end
     local movedML = false
-    local okm, method, mlParty, mlRaid = pcall(GetLootMethod)
+    local okm, method, mlParty, mlRaid = pcall(BLGetLootMethod)
     if okm and method == "master" then
         local mlName
         if mlRaid then mlName = UnitName("raid" .. mlRaid) elseif mlParty == 0 then mlName = UnitName("player") end
         if mlName == UnitName("player") then
-            movedML = pcall(function() SetLootMethod("master", name) end)
+            movedML = pcall(function() BLSetLootMethod("master", name) end)
         end
     end
     local active = self:GetActivePrepared()
@@ -924,13 +924,13 @@ function BananaLoot:HandOverRaidLead(name)
 end
 
 local function MakeBtn(name, parent, w, h)
-    local b = CreateFrame("Button", name, parent, "UIPanelButtonTemplate")
+    local b = BBCreateFrame("Button", name, parent, "UIPanelButtonTemplate")
     b:SetWidth(w)
     b:SetHeight(h)
     return b
 end
 
-H.frame = CreateFrame("Frame", "BananaLootMemberPicker", UIParent)
+H.frame = BBCreateFrame("Frame", "BananaLootMemberPicker", UIParent)
 H.frame:SetWidth(300)
 H.frame:SetHeight(HROWS * 24 + 130)
 H.frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -953,10 +953,10 @@ H.title:SetPoint("TOP", H.frame, "TOP", 0, -16)
 H.hint = H.frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 H.hint:SetPoint("TOP", H.frame, "TOP", 0, -40)
 H.hint:SetWidth(260)
-H.close = CreateFrame("Button", "BananaLootMemberPickerClose", H.frame, "UIPanelCloseButton")
+H.close = BBCreateFrame("Button", "BananaLootMemberPickerClose", H.frame, "UIPanelCloseButton")
 H.close:SetPoint("TOPRIGHT", H.frame, "TOPRIGHT", -4, -4)
 H.close:SetScript("OnClick", function() BananaLoot:PlayClickSound(); this:GetParent():Hide() end)
-H.list = CreateFrame("Frame", "BananaLootMemberPickerList", H.frame)
+H.list = BBCreateFrame("Frame", "BananaLootMemberPickerList", H.frame)
 H.list:SetWidth(260)
 H.list:SetHeight(HROWS * 24)
 H.list:SetPoint("TOPLEFT", H.frame, "TOPLEFT", 20, -74)
@@ -990,7 +990,7 @@ for i = 1, HROWS do
     H.rows[i] = b
 end
 
-StaticPopupDialogs["BANANALOOT_HANDOVER"] = {
+BLPopupDialogs["BANANALOOT_HANDOVER"] = {
     text = "",
     button1 = "",
     button2 = "",
@@ -1081,22 +1081,22 @@ function BananaLoot_UI:RefreshMemberPicker()
 end
 
 -- Manuell zuweisen: Raid-Mitglied waehlen, dann ZWEI Bestaetigungen, erst danach wird vergeben.
-if StaticPopupDialogs then
-    StaticPopupDialogs["BANANALOOT_ASSIGN_1"] = {
+if BLPopupDialogs then
+    BLPopupDialogs["BANANALOOT_ASSIGN_1"] = {
         text = "", button1 = "", button2 = "",
         OnAccept = function()
             local a = BananaLoot_UI.assignPending
             if not a then return end
-            local d2 = StaticPopupDialogs["BANANALOOT_ASSIGN_2"]
+            local d2 = BLPopupDialogs["BANANALOOT_ASSIGN_2"]
             d2.text = string.format(BananaLoot:L("ASSIGN_CONFIRM2"), a.link or ("Item " .. a.itemID), a.name)
             d2.button1 = BananaLoot:L("UI_POPUP_YES")
             d2.button2 = BananaLoot:L("UI_POPUP_CANCEL")
-            StaticPopup_Show("BANANALOOT_ASSIGN_2")
+            BLPopupShow("BANANALOOT_ASSIGN_2")
         end,
         OnCancel = function() BananaLoot_UI.assignPending = nil end,
         timeout = 0, whileDead = true, hideOnEscape = true,
     }
-    StaticPopupDialogs["BANANALOOT_ASSIGN_2"] = {
+    BLPopupDialogs["BANANALOOT_ASSIGN_2"] = {
         text = "", button1 = "", button2 = "",
         OnAccept = function()
             local a = BananaLoot_UI.assignPending
@@ -1111,8 +1111,8 @@ if StaticPopupDialogs then
 end
 
 -- Hard-Reserve-Item an den HR-Looter: erst nach Klick und Abfrage
-if StaticPopupDialogs then
-    StaticPopupDialogs["BANANALOOT_HR_LOOTER"] = {
+if BLPopupDialogs then
+    BLPopupDialogs["BANANALOOT_HR_LOOTER"] = {
         text = "", button1 = "", button2 = "",
         OnAccept = function()
             local a = BananaLoot_UI.hrlPending
@@ -1134,11 +1134,11 @@ function BananaLoot_UI:ShowHRLooterAward(itemID, link)
         return
     end
     BananaLoot_UI.hrlPending = { itemID = itemID, name = name }
-    local d = StaticPopupDialogs["BANANALOOT_HR_LOOTER"]
+    local d = BLPopupDialogs["BANANALOOT_HR_LOOTER"]
     d.text = string.format(BananaLoot:L("HRL_CONFIRM"), link or ("Item " .. itemID), name)
     d.button1 = BananaLoot:L("UI_POPUP_YES")
     d.button2 = BananaLoot:L("UI_POPUP_CANCEL")
-    StaticPopup_Show("BANANALOOT_HR_LOOTER")
+    BLPopupShow("BANANALOOT_HR_LOOTER")
 end
 
 function BananaLoot_UI:ShowAssignPicker(itemID, link)
@@ -1157,11 +1157,11 @@ function BananaLoot_UI:ShowAssignPicker(itemID, link)
         includeSelf = true,
         onPick = function(name)
             BananaLoot_UI.assignPending = { itemID = itemID, link = link, name = name }
-            local d1 = StaticPopupDialogs["BANANALOOT_ASSIGN_1"]
+            local d1 = BLPopupDialogs["BANANALOOT_ASSIGN_1"]
             d1.text = string.format(BananaLoot:L("ASSIGN_CONFIRM1"), link or ("Item " .. itemID), name)
             d1.button1 = BananaLoot:L("UI_POPUP_YES")
             d1.button2 = BananaLoot:L("UI_POPUP_CANCEL")
-            StaticPopup_Show("BANANALOOT_ASSIGN_1")
+            BLPopupShow("BANANALOOT_ASSIGN_1")
         end,
     })
 end
@@ -1178,19 +1178,19 @@ function BananaLoot_UI:ShowHandover()
         onlyAddon = true,
         onPick = function(name)
             H.pending = name
-            local d = StaticPopupDialogs["BANANALOOT_HANDOVER"]
+            local d = BLPopupDialogs["BANANALOOT_HANDOVER"]
             d.text = string.format(BananaLoot:L("LEAD_CONFIRM"), name)
             d.button1 = BananaLoot:L("UI_POPUP_YES")
             d.button2 = BananaLoot:L("UI_POPUP_CANCEL")
-            StaticPopup_Show("BANANALOOT_HANDOVER")
+            BLPopupShow("BANANALOOT_HANDOVER")
         end,
     })
 end
 
 -- Button unten rechts im Hauptfenster
-local srMain = getglobal("BananaLootSRFrame")
+local srMain = BBGetGlobal("BananaLootSRFrame")
 if srMain then
-    local leadBtn = CreateFrame("Button", "BananaLootHandoverBtn", srMain, "UIPanelButtonTemplate")
+    local leadBtn = BBCreateFrame("Button", "BananaLootHandoverBtn", srMain, "UIPanelButtonTemplate")
     leadBtn:SetWidth(150)
     leadBtn:SetHeight(22)
     leadBtn:SetPoint("BOTTOMRIGHT", srMain, "BOTTOMRIGHT", -22, 14)

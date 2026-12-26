@@ -1,5 +1,9 @@
 # BananaLoot Changelog
 
+## v3.81 (vs. v3.80)
+
+- **One addon for both clients.** The same download now runs in the 1.12 client and in the Forever client; the addon detects which one it is. Nothing changes in the 1.12 client. New files are included: restart WoW completely after updating.
+
 ## v3.80 (vs. v3.79)
 
 - **Sync Check now includes the raidlead boss announcements.** At the start of each boss the boss info (field 1 immediately, field 2 after 5 s) is really sent to the Raider client, so its boss info window appears there like with the "Raider boss test" (bosses without an entry in the raid data are skipped). The per-boss check counts these messages too. Requires Raider 1.22.

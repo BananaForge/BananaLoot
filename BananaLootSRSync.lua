@@ -221,7 +221,7 @@ end
 -- ------------------------------------------------------------
 -- Automatische Sendung bei Aenderungen (nur Gruppe/Raid-Kanal)
 -- ------------------------------------------------------------
-local ticker = CreateFrame("Frame")
+local ticker = BBCreateFrame("Frame")
 ticker.elapsed = 0
 ticker:SetScript("OnUpdate", function()
     ticker.elapsed = ticker.elapsed + (arg1 or 0)

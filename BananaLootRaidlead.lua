@@ -19,7 +19,7 @@ local loading = false
 -- ============================================================
 -- Fenster
 -- ============================================================
-local frame = CreateFrame("Frame", "BananaLootRaidleadFrame", UIParent)
+local frame = BBCreateFrame("Frame", "BananaLootRaidleadFrame", UIParent)
 frame:SetWidth(WIN_W)
 frame:SetHeight(WIN_H)
 frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -38,7 +38,7 @@ frame:SetScript("OnDragStop", function() frame:StopMovingOrSizing() end)
 frame:SetFrameStrata("DIALOG")
 frame:Hide()
 
-local closeBtn = CreateFrame("Button", "BananaLootRaidleadClose", frame, "UIPanelCloseButton")
+local closeBtn = BBCreateFrame("Button", "BananaLootRaidleadClose", frame, "UIPanelCloseButton")
 closeBtn:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -4, -4)
 closeBtn:SetScript("OnClick", function()
     BananaLoot:PlayClickSound()
@@ -51,7 +51,7 @@ title:SetPoint("TOP", frame, "TOP", 0, -16)
 -- ---------- Einstellungen oben ----------
 local senderLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 senderLabel:SetPoint("TOPLEFT", frame, "TOPLEFT", 26, -46)
-local senderBox = CreateFrame("EditBox", "BananaLootRaidleadSender", frame, "InputBoxTemplate")
+local senderBox = BBCreateFrame("EditBox", "BananaLootRaidleadSender", frame, "InputBoxTemplate")
 senderBox:SetWidth(130)
 senderBox:SetHeight(20)
 senderBox:SetPoint("LEFT", senderLabel, "RIGHT", 10, 0)
@@ -60,7 +60,7 @@ senderBox:SetMaxLetters(24)
 
 local delayLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 delayLabel:SetPoint("TOPLEFT", frame, "TOPLEFT", 26, -72)
-local delayBox = CreateFrame("EditBox", "BananaLootRaidleadDelay", frame, "InputBoxTemplate")
+local delayBox = BBCreateFrame("EditBox", "BananaLootRaidleadDelay", frame, "InputBoxTemplate")
 delayBox:SetWidth(40)
 delayBox:SetHeight(20)
 delayBox:SetPoint("LEFT", delayLabel, "RIGHT", 10, 0)
@@ -104,7 +104,7 @@ end
 BuildRaidList()
 
 for i = 1, table.getn(data) + 1 do
-    local b = CreateFrame("Button", "BananaLootRaidleadTab" .. i, frame, "UIPanelButtonTemplate")
+    local b = BBCreateFrame("Button", "BananaLootRaidleadTab" .. i, frame, "UIPanelButtonTemplate")
     b:SetWidth(112)
     b:SetHeight(22)
     b:SetPoint("TOPLEFT", frame, "TOPLEFT", 20, -140 - (i - 1) * 24)
@@ -112,11 +112,11 @@ for i = 1, table.getn(data) + 1 do
 end
 
 -- ---------- Rechter Bereich (scrollbar) ----------
-local scroll = CreateFrame("ScrollFrame", "BananaLootRaidleadScroll", frame, "UIPanelScrollFrameTemplate")
+local scroll = BBCreateFrame("ScrollFrame", "BananaLootRaidleadScroll", frame, "UIPanelScrollFrameTemplate")
 scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", 146, -140)
 scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -34, 20)
 
-local child = CreateFrame("Frame", "BananaLootRaidleadChild", scroll)
+local child = BBCreateFrame("Frame", "BananaLootRaidleadChild", scroll)
 child:SetWidth(CONTENT_W)
 child:SetHeight(1)
 scroll:SetScrollChild(child)
@@ -128,13 +128,13 @@ local noteText = child:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 noteText:SetWidth(CONTENT_W - 220)
 noteText:SetJustifyH("LEFT")
 
-local resetBtn = CreateFrame("Button", "BananaLootRaidleadReset", child, "UIPanelButtonTemplate")
+local resetBtn = BBCreateFrame("Button", "BananaLootRaidleadReset", child, "UIPanelButtonTemplate")
 resetBtn:SetWidth(90)
 resetBtn:SetHeight(20)
 resetBtn:SetPoint("TOPRIGHT", child, "TOPRIGHT", 0, 0)
 
 -- Testlauf der Nachrichten dieses Raids im Say-Chat (siehe BananaLoot:RLStartMessageTest)
-local testBtn = CreateFrame("Button", "BananaLootRaidleadTest", child, "UIPanelButtonTemplate")
+local testBtn = BBCreateFrame("Button", "BananaLootRaidleadTest", child, "UIPanelButtonTemplate")
 testBtn:SetWidth(120)
 testBtn:SetHeight(20)
 testBtn:SetPoint("RIGHT", resetBtn, "LEFT", -6, 0)
@@ -160,7 +160,7 @@ end
 -- umgeben von einem Rahmen fester Hoehe (BOX_H), in den 255 Zeichen
 -- vollstaendig sichtbar passen. Ein Klick irgendwo im Rahmen fokussiert.
 local function MakeBox(width, height, onChange, tag, chatKind)
-    local holder = CreateFrame("Frame", nil, child)
+    local holder = BBCreateFrame("Frame", nil, child)
     holder:SetWidth(width)
     holder:SetHeight(height)
     holder:SetBackdrop({
@@ -172,11 +172,11 @@ local function MakeBox(width, height, onChange, tag, chatKind)
     holder:SetBackdropColor(0, 0, 0, 0.9)
     holder:EnableMouse(true)
 
-    local sf = CreateFrame("ScrollFrame", nil, holder)
+    local sf = BBCreateFrame("ScrollFrame", nil, holder)
     sf:SetPoint("TOPLEFT", holder, "TOPLEFT", 6, -5)
     sf:SetPoint("BOTTOMRIGHT", holder, "BOTTOMRIGHT", -6, 5)
 
-    local box = CreateFrame("EditBox", nil, sf)
+    local box = BBCreateFrame("EditBox", nil, sf)
     box:SetMultiLine(true)
     box:SetFontObject(GameFontHighlightSmall)
     box:SetWidth(width - 16)
@@ -190,7 +190,7 @@ local function MakeBox(width, height, onChange, tag, chatKind)
     holder.counter:SetPoint("BOTTOMRIGHT", holder, "BOTTOMRIGHT", -7, 4)
 
     -- Knopf "In Chat": postet genau den Text aus diesem Feld (Raid-/Gruppenchat, im Test: Say)
-    holder.chatBtn = CreateFrame("Button", nil, holder, "UIPanelButtonTemplate")
+    holder.chatBtn = BBCreateFrame("Button", nil, holder, "UIPanelButtonTemplate")
     holder.chatBtn:SetWidth(52)
     holder.chatBtn:SetHeight(22)
     holder.chatBtn:SetPoint("TOPLEFT", holder, "TOPRIGHT", 4, -2)
@@ -250,7 +250,7 @@ local blocks = {}
 local currentBosses = {}
 for i = 1, MAX_BLOCKS do
     local blk = {}
-    blk.check = CreateFrame("CheckButton", "BananaLootRaidleadBossCheck" .. i, child, "UICheckButtonTemplate")
+    blk.check = BBCreateFrame("CheckButton", "BananaLootRaidleadBossCheck" .. i, child, "UICheckButtonTemplate")
     blk.label = child:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     blk.label:SetPoint("LEFT", blk.check, "RIGHT", 2, 0)
     local index = i
@@ -269,7 +269,7 @@ for i = 1, MAX_BLOCKS do
         local boss = currentBosses[index]
         if boss then BananaLoot:RLSetBossText(selectedKey, boss.key, "m2", text) end
     end, "2:  ")
-    blk.send1Btn = CreateFrame("Button", "BananaLootRaidleadSend1_" .. i, child, "UIPanelButtonTemplate")
+    blk.send1Btn = BBCreateFrame("Button", "BananaLootRaidleadSend1_" .. i, child, "UIPanelButtonTemplate")
     blk.send1Btn:SetWidth(76)
     blk.send1Btn:SetHeight(22)
     blk.send1Btn:SetScript("OnClick", function()
@@ -277,7 +277,7 @@ for i = 1, MAX_BLOCKS do
         local boss = currentBosses[index]
         if boss then BananaLoot:RLSendBossMessage(selectedKey, boss, "m1") end
     end)
-    blk.sendBtn = CreateFrame("Button", "BananaLootRaidleadSend" .. i, child, "UIPanelButtonTemplate")
+    blk.sendBtn = BBCreateFrame("Button", "BananaLootRaidleadSend" .. i, child, "UIPanelButtonTemplate")
     blk.sendBtn:SetWidth(76)
     blk.sendBtn:SetHeight(22)
     blk.sendBtn:SetScript("OnClick", function()
@@ -397,8 +397,8 @@ end)
 testBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 -- Zuruecksetzen mit Rueckfrage
-if StaticPopupDialogs then
-    StaticPopupDialogs["BANANALOOT_RL_RESET"] = {
+if BLPopupDialogs then
+    BLPopupDialogs["BANANALOOT_RL_RESET"] = {
         text = "",
         button1 = "",
         button2 = "",
@@ -413,11 +413,11 @@ if StaticPopupDialogs then
 end
 resetBtn:SetScript("OnClick", function()
     BananaLoot:PlayClickSound()
-    local d = StaticPopupDialogs["BANANALOOT_RL_RESET"]
+    local d = BLPopupDialogs["BANANALOOT_RL_RESET"]
     d.text = BananaLoot:L("RL_RESET_CONFIRM")
     d.button1 = BananaLoot:L("UI_POPUP_YES")
     d.button2 = BananaLoot:L("UI_POPUP_CANCEL")
-    StaticPopup_Show("BANANALOOT_RL_RESET")
+    BLPopupShow("BANANALOOT_RL_RESET")
 end)
 
 local function RefreshTexts()
@@ -473,7 +473,7 @@ end
 -- senden darf (Raidleiter bzw. eingetragener Absender); im Testlauf immer.
 -- ============================================================
 local BP = { shown = {} }
-BP.frame = CreateFrame("Frame", "BananaLootBossPopup", UIParent)
+BP.frame = BBCreateFrame("Frame", "BananaLootBossPopup", UIParent)
 local PF = BP.frame
 PF:SetWidth(330)
 PF:SetHeight(112)
@@ -492,7 +492,7 @@ PF:RegisterForDrag("LeftButton")
 PF:SetScript("OnDragStart", function() PF:StartMoving() end)
 PF:SetScript("OnDragStop", function() PF:StopMovingOrSizing() end)
 PF:Hide()
-PF.close = CreateFrame("Button", "BananaLootBossPopupClose", PF, "UIPanelCloseButton")
+PF.close = BBCreateFrame("Button", "BananaLootBossPopupClose", PF, "UIPanelCloseButton")
 PF.close:SetPoint("TOPRIGHT", PF, "TOPRIGHT", -4, -4)
 PF.close:SetScript("OnClick", function() BananaLoot:PlayClickSound(); PF:Hide() end)
 PF.title = PF:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
@@ -501,7 +501,7 @@ PF.sub = PF:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 PF.sub:SetPoint("TOP", PF.title, "BOTTOM", 0, -2)
 PF.btn = {}
 for i = 1, 2 do
-    local b = CreateFrame("Button", "BananaLootBossPopupSend" .. i, PF, "UIPanelButtonTemplate")
+    local b = BBCreateFrame("Button", "BananaLootBossPopupSend" .. i, PF, "UIPanelButtonTemplate")
     b:SetWidth(140)
     b:SetHeight(24)
     b:SetPoint("BOTTOMLEFT", PF, "BOTTOMLEFT", 20 + (i - 1) * 150, 20)
@@ -558,7 +558,7 @@ function BananaLoot:RLBossPopupOnTarget()
 end
 
 -- Kampfbeginn schliesst das Popup
-local bpEvents = CreateFrame("Frame")
+local bpEvents = BBCreateFrame("Frame")
 bpEvents:RegisterEvent("PLAYER_REGEN_DISABLED")
 bpEvents:SetScript("OnEvent", function() PF:Hide() end)
 
@@ -572,7 +572,7 @@ end
 BananaLoot_UI.bossPopup = BP
 
 -- Einstellung im Raidlead-Fenster: Popup an/aus
-local popupCheck = CreateFrame("CheckButton", "BananaLootRaidleadPopupCheck", frame, "UICheckButtonTemplate")
+local popupCheck = BBCreateFrame("CheckButton", "BananaLootRaidleadPopupCheck", frame, "UICheckButtonTemplate")
 popupCheck:SetPoint("TOPLEFT", frame, "TOPLEFT", 300, -64)
 popupCheck:SetScript("OnClick", function()
     BananaLoot:PlayClickSound()
